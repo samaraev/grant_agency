@@ -9,7 +9,7 @@ import SectionHeading from '@/components/SectionHeading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useBuildingList } from '@/hooks/useBuildings';
 import { useLead } from '@/components/LeadProvider';
-import { PROPERTY_GROUPS } from '@/lib/price';
+import { getMetroOptions, matchesMetro, matchesPropertyCategory } from '@/lib/addressFilters';
 import { applySeo } from '@/lib/seo';
 import { track } from '@/lib/track';
 import { t } from '@/lib/i18n';
@@ -24,10 +24,9 @@ export default function Search() {
   const { lang } = useLang();
 
   const q = params.get('q') || '';
-  const district = params.get('district') || '';
   const street = params.get('street') || '';
-  const group = params.get('group') || '';
-  const deal = params.get('deal') || '';
+  const metro = params.get('metro') || '';
+  const type = params.get('type') || '';
 
   useEffect(() => {
     return applySeo({ ...t.meta.search, path: '/search' });
@@ -37,27 +36,31 @@ export default function Search() {
     track(t.track.pageView, { page: 'search' });
   }, []);
 
-  const districts = useMemo(
-    () => [...new Set(buildings.map((item) => item.district).filter(Boolean))].sort(),
-    [buildings]
-  );
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    ['district', 'deal', 'group'].forEach((key) => next.delete(key));
+    if (next.toString() !== params.toString()) {
+      setParams(next, { replace: true });
+    }
+  }, [params, setParams]);
+
   const streets = useMemo(
     () => [...new Set(buildings.map((item) => item.street).filter(Boolean))].sort(),
     [buildings]
   );
+  const metroStations = useMemo(() => getMetroOptions(buildings), [buildings]);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     return buildings.filter((item) => {
-      const haystack = `${item.address} ${item.street || ''} ${item.district || ''}`.toLowerCase();
+      const haystack = `${item.address || ''} ${item.street || ''}`.toLowerCase();
       if (query && !haystack.includes(query)) return false;
-      if (district && item.district !== district) return false;
       if (street && item.street !== street) return false;
-      if (group && !(PROPERTY_GROUPS[group] || []).includes(item.property_type)) return false;
-      if (deal && (item.deal_type || 'sale') !== deal) return false;
+      if (!matchesMetro(item, metro)) return false;
+      if (!matchesPropertyCategory(item, type)) return false;
       return true;
     });
-  }, [buildings, q, district, street, group, deal]);
+  }, [buildings, q, street, metro, type]);
 
   const update = (key, value) => {
     const next = new URLSearchParams(params);
@@ -66,7 +69,7 @@ export default function Search() {
     setParams(next, { replace: true });
   };
 
-  const hasFilters = Boolean(q || district || street || group || deal);
+  const hasFilters = Boolean(q || street || metro || type);
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8 lg:py-16">
@@ -84,23 +87,24 @@ export default function Search() {
             size="sm"
             label={t.search.inputLabel}
             placeholder={t.search.inputPlaceholder}
+            includeDistrict={false}
           />
         </div>
 
         <div className="min-w-0">
-          <label htmlFor="filter-group" className="eyebrow mb-2 block">
+          <label htmlFor="filter-type" className="eyebrow mb-2 block">
             {t.common.type}
           </label>
           <select
-            id="filter-group"
-            value={group}
-            onChange={(event) => update('group', event.target.value)}
+            id="filter-type"
+            value={type}
+            onChange={(event) => update('type', event.target.value)}
             className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[210px]"
           >
             <option value="" className="bg-card text-card-foreground">
-              {t.search.groupAll}
+              {t.search.propertyTypeAll}
             </option>
-            {Object.entries(t.groups).map(([value, label]) => (
+            {Object.entries(t.search.propertyTypes).map(([value, label]) => (
               <option key={value} value={value} className="bg-card text-card-foreground">
                 {label}
               </option>
@@ -109,42 +113,21 @@ export default function Search() {
         </div>
 
         <div className="min-w-0">
-          <label htmlFor="filter-deal" className="eyebrow mb-2 block">
-            {t.common.deal}
+          <label htmlFor="filter-metro" className="eyebrow mb-2 block">
+            {t.search.metro}
           </label>
           <select
-            id="filter-deal"
-            value={deal}
-            onChange={(event) => update('deal', event.target.value)}
-            className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[170px]"
+            id="filter-metro"
+            value={metro}
+            onChange={(event) => update('metro', event.target.value)}
+            className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[210px]"
           >
             <option value="" className="bg-card text-card-foreground">
-              {t.search.dealAll}
+              {t.search.metroAll}
             </option>
-            {Object.entries(t.deals).map(([value, label]) => (
-              <option key={value} value={value} className="bg-card text-card-foreground">
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="filter-district" className="eyebrow mb-2 block">
-            {t.common.district}
-          </label>
-          <select
-            id="filter-district"
-            value={district}
-            onChange={(event) => update('district', event.target.value)}
-            className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[180px]"
-          >
-            <option value="" className="bg-card text-card-foreground">
-              {t.search.districtAll}
-            </option>
-            {districts.map((value) => (
-              <option key={value} value={value} className="bg-card text-card-foreground">
-                {value}
+            {metroStations.map((station) => (
+              <option key={station} value={station} className="bg-card text-card-foreground">
+                {station}
               </option>
             ))}
           </select>
@@ -258,10 +241,19 @@ export default function Search() {
               <h3 className="mt-5 text-[24px] font-bold text-white">{t.search.emptyTitle}</h3>
               <p className="mt-3 text-[14px] leading-relaxed text-[#b0b8bc]">{t.search.emptyText}</p>
               {hasFilters ? (
-                <p className="mt-4 text-[12.5px] text-[#778287]">
-                  {t.search.noResults}
-                  {q ? ` «${q}»` : ''}
-                </p>
+                <div className="mt-4">
+                  <p className="text-[12.5px] text-[#778287]">
+                    {t.search.noResults}
+                    {q ? ` «${q}»` : ''}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setParams({}, { replace: true })}
+                    className="mt-4 min-h-[40px] border border-white/20 px-4 text-[12px] font-semibold text-white transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {t.search.clear}
+                  </button>
+                </div>
               ) : null}
             </div>
             <div className="border-t border-white/10 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">

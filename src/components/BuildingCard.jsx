@@ -1,10 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
-import { dealLabel, formatArea, formatPrice, propertyTypeLabel } from '@/lib/price';
+import { dealLabel, formatArea, formatPrice } from '@/lib/price';
 import { t } from '@/lib/i18n';
 
 export default function BuildingCard({ building, showFlags = false }) {
+  const verifiedType = building.expert_verified === true
+    ? t.propertyTypes[building.property_type]
+    : '';
+
   return (
     <article className="group flex flex-col border border-white/10 bg-[#263033] transition-colors hover:border-[#c8102e]/60">
       <Link to={`/house/${building.id}`} className="relative block overflow-hidden">
@@ -23,9 +27,11 @@ export default function BuildingCard({ building, showFlags = false }) {
             {building.district}
           </span>
         ) : null}
-        <span className="absolute right-0 top-0 border-b border-l border-white/15 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-white">
-          {dealLabel(building)}
-        </span>
+        {building.deal_type !== 'rent' ? (
+          <span className="absolute right-0 top-0 border-b border-l border-white/15 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-white">
+            {dealLabel(building)}
+          </span>
+        ) : null}
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
@@ -46,18 +52,23 @@ export default function BuildingCard({ building, showFlags = false }) {
             ) : null}
           </div>
         ) : null}
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[15px] font-semibold text-[#c9b28c]">{formatPrice(building)}</span>
-          {building.area ? (
-            <span className="text-[11.5px] uppercase tracking-[0.12em] text-[#778287]">
-              {formatArea(building)}
-            </span>
-          ) : null}
-        </div>
-        <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#778287]">
-          {propertyTypeLabel(building)}
-          {building.series_or_type ? ` · ${building.series_or_type}` : ''}
-        </p>
+        {building.deal_type !== 'rent' ? (
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-[15px] font-semibold text-[#c9b28c]">{formatPrice(building)}</span>
+            {building.area ? (
+              <span className="text-[11.5px] uppercase tracking-[0.12em] text-[#778287]">
+                {formatArea(building)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {verifiedType || building.series_or_type ? (
+          <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#778287]">
+            {verifiedType}
+            {verifiedType && building.series_or_type ? ' · ' : ''}
+            {building.series_or_type || ''}
+          </p>
+        ) : null}
         {building.features?.[0] ? (
           <p className="mt-4 line-clamp-2 text-[13px] leading-relaxed text-[#b0b8bc]">
             {building.features[0]}

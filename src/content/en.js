@@ -26,9 +26,9 @@ const en = {
         'GRANT has worked in Khamovniki since 1994. Secondary-market apartments, knowledge of specific buildings, price and liquidity reviews, and work with owners from first enquiry to deal.',
     },
     search: {
-      title: 'The portfolio — GRANT',
+      title: 'Address list — GRANT',
       description:
-        'Addresses in Moscow and the Moscow Region: mansions, club houses, apartments and country houses. Search by address or district, some properties are shown on a personal request.',
+        'Published houses and properties in Khamovniki. Search by address, street, or nearest metro station.',
     },
     owners: {
       title: 'For owners — GRANT. What is happening with your house',
@@ -116,11 +116,6 @@ const en = {
     corporate_housing: 'Corporate housing',
     dacha: 'Country house',
     estate: 'Estate',
-  },
-  groups: {
-    offices: 'Offices and corporate housing',
-    residences: 'Apartments and penthouses',
-    estates: 'Country houses and estates',
   },
   home: {
     hero: {
@@ -275,23 +270,27 @@ const en = {
   homepage: homepageEn,
   search: {
     marker: 'SEARCH',
-    title: 'The portfolio',
-    subtitle: 'Search by address, street or district. Some houses are listed openly, the rest we show on a personal request.',
-    inputLabel: 'Address, street or district',
-    inputPlaceholder: 'Start typing an address',
+    title: 'Address list',
+    subtitle: 'Find a house by address, street, or nearest metro station.',
+    inputLabel: 'Address or street',
+    inputPlaceholder: 'Enter an address or street',
     listView: 'List',
     mapView: 'Map',
     filters: 'Filters',
-    districtAll: 'All districts',
     streetAll: 'All streets',
-    groupAll: 'All categories',
-    dealAll: 'Sale and rent',
+    propertyTypeAll: 'All properties',
+    propertyTypes: {
+      residential: 'Residential',
+      commercial: 'Commercial',
+    },
+    metro: 'Metro',
+    metroAll: 'All stations',
     found: 'Addresses found',
     clear: 'Reset',
-    emptyTitle: 'This address is not in the portfolio yet',
-    emptyText: 'Leave the address and we will look into the house: its history, the state of the structure, the neighbours.',
+    emptyTitle: 'No results found',
+    emptyText: 'Change your search or clear the filters to see other addresses.',
     emptyCta: 'Leave an address',
-    noResults: 'Nothing found. Try another street or square.',
+    noResults: 'Change your search or clear the filters.',
   },
   house: {
     marker: 'BUILDING',
