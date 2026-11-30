@@ -76,7 +76,7 @@ export default function KhamovnikiHero({ buildings = [], settings, cover }) {
                 <a
                   href={`tel:${phone.replace(/[^\d+]/g, '')}`}
                   onClick={() => track(t.track.phoneClick, { place: 'home-hero' })}
-                  className="flex items-center gap-2.5 font-heading text-[24px] leading-none text-white transition-colors hover:text-[#c9b28c]"
+                  className="flex items-center gap-2.5 font-body text-[clamp(18px,2vw,26px)] font-semibold leading-tight text-white transition-colors hover:text-[#c9b28c]"
                 >
                   <Phone className="h-4 w-4 text-[#c9b28c]" aria-hidden="true" />
                   {phone}

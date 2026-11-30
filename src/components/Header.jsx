@@ -44,7 +44,7 @@ export default function Header({ settings, onCta }) {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-4 xl:flex 2xl:gap-5" aria-label={t.nav.menu}>
+        <nav className="hidden items-center gap-3 xl:flex 2xl:gap-4" aria-label={t.nav.menu}>
           {links.map((link) => (
             <NavLink
               key={link.to}

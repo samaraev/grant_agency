@@ -451,7 +451,7 @@ html .placeholder\:text-\[\#6f7a7f\]::placeholder {
   --secondary-foreground: 28 11% 17%;
   --muted: 36 22% 93%;
   --muted-foreground: 28 8% 38%;
-  --subtle-foreground: 28 6% 46%;
+  --subtle-foreground: 28 8% 38%;
   --accent: 349.6 43.4% 33.9%;
   --accent-foreground: 0 0% 100%;
   --paper: 38 36% 99%;
@@ -460,6 +460,79 @@ html .placeholder\:text-\[\#6f7a7f\]::placeholder {
   --ring: 349.6 43.4% 33.9%;
   color: hsl(var(--foreground));
   scroll-padding-top: 5rem;
+}
+
+.public-site main h1 {
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 500 !important;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.public-site main h2 {
+  font-size: clamp(32px, 3.5vw, 40px);
+  font-weight: 500 !important;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.public-site main h3 {
+  font-size: clamp(22px, 2vw, 26px);
+  font-weight: 600 !important;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.public-site main p {
+  font-size: clamp(18px, 1.2vw, 20px);
+  line-height: 1.65;
+}
+
+.public-site main p[class~="font-heading"] {
+  font-size: clamp(22px, 2vw, 26px);
+}
+
+.public-site main p[class~="text-[12px]"],
+.public-site main p[class~="text-[12.5px]"],
+.public-site main p[class~="text-[13px]"],
+.public-site main p[class~="text-[13.5px]"],
+.public-site main p[class~="text-[14px]"],
+.public-site main p[class~="text-[14.5px]"],
+.public-site main p[class~="text-[15px]"] {
+  font-size: clamp(16px, 1.1vw, 18px);
+}
+
+.public-site main li,
+.public-site main label,
+.public-site main select,
+.public-site main input,
+.public-site main textarea,
+.public-site main dt,
+.public-site main dd {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.public-site header nav a {
+  font-size: 16px;
+  letter-spacing: normal;
+}
+
+.public-site footer p,
+.public-site footer li,
+.public-site footer a {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.public-site .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+}
+
+.public-site [class~="hover:text-[#c9b28c]"]:hover {
+  color: hsl(var(--primary));
 }
 
 .public-site [class~="bg-[#c8102e]"] {
