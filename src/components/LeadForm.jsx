@@ -143,6 +143,7 @@ export default function LeadForm({
               key={value}
               type="button"
               onClick={() => setType(value)}
+              aria-pressed={type === value}
               className={cn(
                 'min-h-[38px] border px-3 text-[12.5px] transition-colors',
                 type === value

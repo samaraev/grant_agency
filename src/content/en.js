@@ -14,7 +14,7 @@ const en = {
     about: 'About us',
     contacts: 'Contacts',
     admin: 'Admin',
-    cta: 'Enquire',
+    cta: 'Contact us',
     menu: 'Menu',
     close: 'Close',
     language: 'Language',

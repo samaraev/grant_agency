@@ -17,10 +17,10 @@
     --popover: 32 16% 92%;
     --popover-foreground: 90 8% 15%;
 
-    --primary: 353 61% 39%;            /* #B52332 */
+    --primary: 349.6 43.4% 33.9%;      /* #7C313E */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 353 61% 31%;
-    --primary-soft: 353 29% 49%;
+    --primary-hover: 349.6 43.4% 27%;
+    --primary-soft: 349.6 32% 43%;
 
     --secondary: 75 8% 84%;            /* #D9DAD1 */
     --secondary-foreground: 90 8% 15%;
@@ -40,7 +40,7 @@
 
     --border: 75 8% 82%;
     --input: 36 20% 97%;
-    --ring: 353 61% 39%;
+    --ring: 349.6 43.4% 33.9%;
 
     --chart-1: 353 61% 39%;
     --chart-2: 75 8% 76%;
@@ -57,12 +57,12 @@
 
     --sidebar-background: 35 29% 95%;
     --sidebar-foreground: 90 8% 15%;
-    --sidebar-primary: 353 61% 39%;
+    --sidebar-primary: 349.6 43.4% 33.9%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 35 16% 93%;
     --sidebar-accent-foreground: 90 8% 15%;
     --sidebar-border: 75 8% 82%;
-    --sidebar-ring: 353 61% 39%;
+    --sidebar-ring: 349.6 43.4% 33.9%;
 
     color-scheme: light;
   }
@@ -443,21 +443,21 @@ html .placeholder\:text-\[\#6f7a7f\]::placeholder {
   --card-foreground: 28 11% 17%;
   --popover: 38 30% 99%;
   --popover-foreground: 28 11% 17%;
-  --primary: 350 43% 34%;
+  --primary: 349.6 43.4% 33.9%;
   --primary-foreground: 38 35% 98%;
-  --primary-hover: 350 46% 27%;
-  --primary-soft: 350 35% 42%;
+  --primary-hover: 349.6 43.4% 27%;
+  --primary-soft: 349.6 32% 43%;
   --secondary: 36 24% 92%;
   --secondary-foreground: 28 11% 17%;
   --muted: 36 22% 93%;
   --muted-foreground: 28 8% 38%;
   --subtle-foreground: 28 6% 46%;
-  --accent: 34 31% 43%;
-  --accent-foreground: 38 35% 98%;
+  --accent: 349.6 43.4% 33.9%;
+  --accent-foreground: 0 0% 100%;
   --paper: 38 36% 99%;
   --border: 35 17% 83%;
   --input: 38 36% 99%;
-  --ring: 350 43% 34%;
+  --ring: 349.6 43.4% 33.9%;
   color: hsl(var(--foreground));
   scroll-padding-top: 5rem;
 }
@@ -472,6 +472,137 @@ html [class~="text-[#c9b28c]"] {
 
 html [class~="hover:text-[#c9b28c]"]:hover {
   color: hsl(var(--primary));
+}
+
+button[class~="bg-primary"],
+a[class~="bg-primary"],
+button[class~="bg-[#c8102e]"],
+a[class~="bg-[#c8102e]"],
+button[class~="bg-[#eee7dc]"],
+a[class~="bg-[#eee7dc]"],
+button[class~="bg-[#c9b28c]"],
+a[class~="bg-[#c9b28c]"],
+button[class~="hover:bg-[#c9b28c]"],
+a[class~="hover:bg-[#c9b28c]"],
+button[class~="border-[#c9b28c]"],
+a[class~="border-[#c9b28c]"],
+button[class~="border-white/20"][class~="hover:border-[#c9b28c]"],
+a[class~="border-white/20"][class~="hover:border-[#c9b28c]"],
+button[class~="border-white/20"][class~="hover:border-[#c8102e]"],
+a[class~="border-white/20"][class~="hover:border-[#c8102e]"] {
+  display: inline-flex;
+  min-height: 44px;
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-color: #7c313e;
+  background-color: #7c313e;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+
+button[class~="bg-primary"]:hover,
+a[class~="bg-primary"]:hover,
+button[class~="bg-[#c8102e]"]:hover,
+a[class~="bg-[#c8102e]"]:hover,
+button[class~="bg-[#eee7dc]"]:hover,
+a[class~="bg-[#eee7dc]"]:hover,
+button[class~="bg-[#c9b28c]"]:hover,
+a[class~="bg-[#c9b28c]"]:hover,
+button[class~="hover:bg-[#c9b28c]"]:hover,
+a[class~="hover:bg-[#c9b28c]"]:hover,
+button[class~="border-[#c9b28c]"]:hover,
+a[class~="border-[#c9b28c]"]:hover,
+button[class~="border-white/20"][class~="hover:border-[#c9b28c]"]:hover,
+a[class~="border-white/20"][class~="hover:border-[#c9b28c]"]:hover,
+button[class~="border-white/20"][class~="hover:border-[#c8102e]"]:hover,
+a[class~="border-white/20"][class~="hover:border-[#c8102e]"]:hover {
+  border-color: #692936;
+  background-color: #692936;
+  color: #fff;
+}
+
+button[class~="bg-primary"]:active,
+a[class~="bg-primary"]:active,
+button[class~="bg-[#c8102e]"]:active,
+a[class~="bg-[#c8102e]"]:active,
+button[class~="bg-[#eee7dc]"]:active,
+a[class~="bg-[#eee7dc]"]:active,
+button[class~="bg-[#c9b28c]"]:active,
+a[class~="bg-[#c9b28c]"]:active,
+button[class~="hover:bg-[#c9b28c]"]:active,
+a[class~="hover:bg-[#c9b28c]"]:active,
+button[class~="border-[#c9b28c]"]:active,
+a[class~="border-[#c9b28c]"]:active,
+button[class~="border-white/20"][class~="hover:border-[#c9b28c]"]:active,
+a[class~="border-white/20"][class~="hover:border-[#c9b28c]"]:active,
+button[class~="border-white/20"][class~="hover:border-[#c8102e]"]:active,
+a[class~="border-white/20"][class~="hover:border-[#c8102e]"]:active {
+  border-color: #54212a;
+  background-color: #54212a;
+  color: #fff;
+  transform: translateY(1px);
+}
+
+button[class~="bg-primary"]:focus-visible,
+a[class~="bg-primary"]:focus-visible,
+button[class~="bg-[#c8102e]"]:focus-visible,
+a[class~="bg-[#c8102e]"]:focus-visible,
+button[class~="bg-[#eee7dc]"]:focus-visible,
+a[class~="bg-[#eee7dc]"]:focus-visible,
+button[class~="bg-[#c9b28c]"]:focus-visible,
+a[class~="bg-[#c9b28c]"]:focus-visible,
+button[class~="hover:bg-[#c9b28c]"]:focus-visible,
+a[class~="hover:bg-[#c9b28c]"]:focus-visible,
+button[class~="border-[#c9b28c]"]:focus-visible,
+a[class~="border-[#c9b28c]"]:focus-visible,
+button[class~="border-white/20"][class~="hover:border-[#c9b28c]"]:focus-visible,
+a[class~="border-white/20"][class~="hover:border-[#c9b28c]"]:focus-visible,
+button[class~="border-white/20"][class~="hover:border-[#c8102e]"]:focus-visible,
+a[class~="border-white/20"][class~="hover:border-[#c8102e]"]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #7c313e;
+}
+
+button[aria-pressed],
+button[aria-selected] {
+  min-height: 40px;
+  border: 1px solid #7c313e;
+  background-color: #f7f5ef;
+  color: #3d2930;
+  font-family: var(--font-body);
+}
+
+button[aria-pressed="true"],
+button[aria-selected="true"] {
+  border-color: #7c313e;
+  background-color: #7c313e;
+  color: #fff;
+}
+
+button[aria-pressed]:focus-visible,
+button[aria-selected]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #7c313e;
+}
+
+button[class~="hover:border-[#c9b28c]"]:hover,
+a[class~="hover:border-[#c9b28c]"]:hover {
+  border-color: #7c313e;
+}
+
+button[class~="hover:text-[#c9b28c]"]:hover,
+a[class~="hover:text-[#c9b28c]"]:hover {
+  color: #7c313e;
 }
 
 .public-site [class~="border-white/10"],

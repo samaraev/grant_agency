@@ -188,6 +188,7 @@ export default function LeadMeetingsTab({ lead }) {
                 key={item}
                 type="button"
                 onClick={() => setChannel(item)}
+                aria-pressed={channel === item}
                 className={
                   channel === item
                     ? 'min-h-[32px] bg-[#c8102e] px-3 text-[11.5px] text-white'

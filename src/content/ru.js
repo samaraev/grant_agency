@@ -16,7 +16,7 @@ const ru = {
     about: 'О нас',
     contacts: 'Контакты',
     admin: 'Админка',
-    cta: 'Записаться',
+    cta: 'Связаться с нами',
     menu: 'Меню',
     close: 'Закрыть',
     language: 'Язык',
