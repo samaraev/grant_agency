@@ -80,7 +80,7 @@ npm run preview    # preview the built bundle
 | --- | --- | --- |
 | `/` | `pages/Home.jsx` | Khamovniki landing page: hero, agency history, cluster principles, price/comparison/analysis, process, limits, contact, building discovery, services, and owner form |
 | `/search` | `pages/Search.jsx` | Portfolio with URL-driven filters, list and map views, capture of unknown addresses |
-| `/house/:id` | `pages/House.jsx` | Building page: facts, features, apartment notes, gallery, video, map, lead actions |
+| `/house/:id` | `pages/House.jsx` | Shared building page: confirmed facts, record description, typical areas, photos, optional media, and prefilled lead actions |
 | `/khamovniki` | 301 redirect | Redirects to `/`; use `/#khamovniki` for the homepage cluster section |
 | `/sobstvennikam` | `pages/Owners.jsx` | For owners: what owners ask, how the consultation goes, what we do not do, form |
 | `/pokupatelyam` | `pages/Buyers.jsx` | For buyers: what buyers ask, pre-purchase checklist, form |
@@ -152,9 +152,7 @@ Views: **list** (cards) and **map**. `PROPERTY_GROUPS` in `lib/price.js`: `offic
 
 ### 4.5 Building page
 
-Sections in order: facts at a glance (year, floors, entrances, apartments, series, area, price, deal type, ceilings, lift, metro), editorial description, features (`Building.features[]`), apartment notes (`ApartmentNote`: layout type, area range, typical questions, liquidity note), photo gallery, video, a MapTiler neighborhood map, and three decision buttons that open the lead form **pre-filled** with the address and the right request type (`owner_appraise`, `owner_sell`, `buyer_buy`).
-
-Price formatting (`lib/price.js`): `1 200 000 ₽`, with `per month` appended for `deal_type: "rent"`; an empty price renders `Price on request`.
+The shared template shows only populated, confirmed house facts; the description stored on that building record; `ApartmentNote` layout and area fields; house-specific photos; and optional history, floor-plan images, and video when present. Internal apartment-note fields are not exposed. The contact actions open the existing lead form pre-filled with the house address and building ID (`owner_sell`, `buyer_buy`, or `general`).
 
 ### 4.6 Content pages
 

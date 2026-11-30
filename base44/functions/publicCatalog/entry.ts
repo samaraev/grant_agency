@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
   projectBuilding,
+  projectApartmentNote,
   projectProperty,
   publicPropertyQuery,
 } from '../../shared/publicCatalog.js';
@@ -259,14 +260,14 @@ export default async function (req: Request): Promise<Response> {
       if (!building || building.is_published === false) {
         return Response.json({ error: 'Not found' }, { status: 404 });
       }
-      const propertyPage = await base44.asServiceRole.entities.Property.filter(
-        publicPropertyQuery({ buildingId: body.id }),
-        { sort: '-updated_at', limit: 200 }
+      const apartmentNotePage = await base44.asServiceRole.entities.ApartmentNote.filter(
+        { building_id: body.id },
+        { sort: 'created_date', limit: 100 }
       );
       return Response.json(
         {
           building: projectBuilding(building),
-          properties: items(propertyPage).map(projectProperty),
+          apartmentNotes: items(apartmentNotePage).map(projectApartmentNote),
         },
         { headers: { 'Cache-Control': 'no-store' } }
       );

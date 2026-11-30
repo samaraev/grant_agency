@@ -1,37 +1,298 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
-import { Image } from '@/components/ui/image';
-import MapTilerEmbed from '@/components/MapTilerEmbed';
+import { ArrowLeft, ArrowRight, MapPin, TrainFront } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLead } from '@/components/LeadProvider';
 import { useBuilding } from '@/hooks/useBuildings';
-import { dealLabel, formatArea, formatPrice, propertyTypeLabel } from '@/lib/price';
-import { getPublicSaleProperties, isPublicCopyAllowed } from '@/lib/publicListings';
+import { isPublicCopyAllowed } from '@/lib/publicListings';
 import { applySeo } from '@/lib/seo';
 import { track } from '@/lib/track';
 import { t } from '@/lib/i18n';
 import { useLang } from '@/components/LanguageProvider';
-import { cn } from '@/lib/utils';
 
-const DECISIONS = [
-  { type: 'owner_appraise', className: 'bg-[#eee7dc] text-[#1a2025] hover:bg-white' },
-  { type: 'owner_sell', className: 'border border-[#c9b28c] text-[#c9b28c] hover:bg-[#c9b28c] hover:text-[#1a2025]' },
-  { type: 'buyer_buy', className: 'border border-white/20 text-white hover:border-[#c9b28c] hover:text-[#c9b28c]' },
-];
+const PLACEHOLDER_TEXT =
+  /^(?:[-—–]|n\/a|unknown|not available|no data|нет данных|не указано|неизвестно|не подтверждено|нет информации)$/iu;
+
+const ELEVATOR_TYPES = {
+  passenger: { ru: 'пассажирский', en: 'passenger' },
+  passenger_lift: { ru: 'пассажирский', en: 'passenger' },
+  freight: { ru: 'грузовой', en: 'freight' },
+  freight_lift: { ru: 'грузовой', en: 'freight' },
+  combined: { ru: 'совмещённый', en: 'combined' },
+};
+
+const FLOOR_CONSTRUCTION_TYPES = {
+  reinforced_concrete: { ru: 'ж/б', en: 'reinforced concrete' },
+  rc: { ru: 'ж/б', en: 'reinforced concrete' },
+  wooden: { ru: 'деревянные', en: 'wooden' },
+  mixed: { ru: 'смешанные', en: 'mixed' },
+  other: { ru: 'другие', en: 'other' },
+};
+
+const PRIMARY_BUTTON_CLASS =
+  'inline-flex min-h-12 items-center justify-center gap-2 bg-[#7C313E] px-5 text-base font-semibold text-white transition-colors hover:bg-[#692833] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2025]';
+
+function cleanText(value) {
+  if (typeof value !== 'string') return '';
+  const text = value.trim();
+  return text && !PLACEHOLDER_TEXT.test(text) ? text : '';
+}
+
+function publicText(value) {
+  const text = cleanText(value);
+  return text && isPublicCopyAllowed(text) ? text : '';
+}
+
+function numericValue(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : null;
+}
+
+function formatNumber(value, lang) {
+  return new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(value);
+}
+
+function formatFloorConstruction(value, lang) {
+  const text = cleanText(value);
+  const key = text.toLowerCase().replace(/[\s-]+/g, '_');
+  return FLOOR_CONSTRUCTION_TYPES[key]?.[lang] || text;
+}
+
+function uniqueStrings(values) {
+  return [...new Set((Array.isArray(values) ? values : []).map(cleanText).filter(Boolean))];
+}
+
+function getElevatorValue(building, lang, labels) {
+  const elevatorCountIsConfirmed =
+    building.elevator_count !== undefined &&
+    building.elevator_count !== null &&
+    building.elevator_count !== '';
+  if (
+    building.has_lift === false ||
+    (elevatorCountIsConfirmed && Number(building.elevator_count) === 0)
+  ) {
+    return labels.noElevators;
+  }
+
+  const elevatorEntries = Array.isArray(building.elevators) && building.elevators.length
+    ? building.elevators
+    : [{ count: building.elevator_count, type: building.elevator_type }];
+
+  const details = elevatorEntries
+    .map((elevator) => {
+      if (!elevator || typeof elevator !== 'object') return '';
+      const count = numericValue(elevator.count ?? elevator.elevator_count);
+      const rawType = cleanText(elevator.type ?? elevator.elevator_type);
+      const typeKey = rawType.toLowerCase().replace(/[\s-]+/g, '_');
+      const type = ELEVATOR_TYPES[typeKey]?.[lang] || rawType;
+      if (count && type) return `${type}: ${formatNumber(count, lang)}`;
+      if (type) return type;
+      if (count) return formatNumber(count, lang);
+      return '';
+    })
+    .filter(Boolean);
+
+  return [...new Set(details)].join('; ');
+}
+
+function getHouseFacts(building, lang, labels) {
+  const floorConstruction = formatFloorConstruction(
+    building.floor_construction || building.floor_type || building.slab_type,
+    lang
+  );
+  const ceilingHeight = numericValue(building.ceilings);
+  const year = numericValue(building.year_built);
+  const floors = numericValue(building.floors);
+  const parkingType = cleanText(building.parking_type);
+  const parking = parkingType && parkingType !== 'unknown'
+    ? labels.parkingTypes[parkingType] || ''
+    : '';
+  const elevatorValue = getElevatorValue(building, lang, labels);
+
+  const passportFacts = [
+    { label: labels.year, value: year ? formatNumber(year, lang) : '' },
+    { label: labels.floors, value: floors ? formatNumber(floors, lang) : '' },
+    { label: labels.series, value: cleanText(building.series_or_type) },
+    { label: labels.wallMaterial, value: cleanText(building.wall_material) },
+    {
+      label: labels.entrances,
+      value: numericValue(building.entrances)
+        ? formatNumber(numericValue(building.entrances), lang)
+        : '',
+    },
+    {
+      label: labels.apartments,
+      value: numericValue(building.apartments_count)
+        ? formatNumber(numericValue(building.apartments_count), lang)
+        : '',
+    },
+    {
+      label: labels.ceilingHeight,
+      value: ceilingHeight ? `${formatNumber(ceilingHeight, lang)} ${labels.meters}` : '',
+    },
+    { label: labels.floorConstruction, value: floorConstruction },
+    { label: labels.elevatorCount, value: elevatorValue },
+    { label: labels.architecture, value: cleanText(building.architectural_style) },
+    { label: labels.parking, value: parking },
+  ].filter((fact) => fact.value);
+
+  const keyFacts = [
+    { label: labels.year, value: year ? formatNumber(year, lang) : '' },
+    { label: labels.floors, value: floors ? formatNumber(floors, lang) : '' },
+    {
+      label: labels.ceilingHeight,
+      value: ceilingHeight ? `${formatNumber(ceilingHeight, lang)} ${labels.meters}` : '',
+    },
+    { label: labels.floorConstruction, value: floorConstruction },
+    { label: labels.elevatorCount, value: elevatorValue },
+  ].filter((fact) => fact.value);
+
+  return { keyFacts, passportFacts };
+}
+
+function getTypicalAreas(apartmentNotes) {
+  if (!Array.isArray(apartmentNotes)) return [];
+  return apartmentNotes
+    .map((note) => ({
+      id: note.id,
+      layout: publicText(note.layout_type),
+      area: publicText(note.area_range),
+    }))
+    .filter((note) => note.layout && note.area)
+    .sort((a, b) => a.layout.localeCompare(b.layout, undefined, { numeric: true }));
+}
+
+function getLivingFeatures(building, description, labels) {
+  const descriptionText = description.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+  const parkingType = cleanText(building.parking_type);
+  const parkingLabel = parkingType && parkingType !== 'unknown'
+    ? labels.parkingTypes[parkingType]
+    : '';
+  const candidates = [
+    ...(Array.isArray(building.features) ? building.features : []),
+    ...(Array.isArray(building.amenities) ? building.amenities : []),
+    parkingLabel ? `${labels.parking}: ${parkingLabel}` : '',
+  ]
+    .map(publicText)
+    .filter(Boolean);
+
+  const seen = new Set();
+  return candidates.filter((feature) => {
+    const normalized = feature.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    if (seen.has(normalized) || normalized === descriptionText) return false;
+    if (normalized.length >= 12 && descriptionText.includes(normalized)) return false;
+    seen.add(normalized);
+    return true;
+  });
+}
+
+function HouseImageGallery({ address, photos, title }) {
+  const [failedPhotos, setFailedPhotos] = useState([]);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const visiblePhotos = uniqueStrings(photos).filter((photo) => !failedPhotos.includes(photo));
+  const currentPhoto = visiblePhotos[activePhoto] || visiblePhotos[0];
+
+  if (!currentPhoto) return null;
+
+  const markFailed = (photo) => {
+    setFailedPhotos((current) => current.includes(photo) ? current : [...current, photo]);
+  };
+
+  return (
+    <section className="mt-10" aria-label={title}>
+      <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+      <div className="mt-4 grid gap-3 lg:grid-cols-[1fr_180px]">
+        <div className="aspect-[16/10] w-full overflow-hidden border border-white/10 bg-[#1f272b]">
+          <img
+            src={currentPhoto}
+            alt={`${address} — ${title.toLocaleLowerCase()}`}
+            className="h-full w-full object-cover"
+            onError={() => markFailed(currentPhoto)}
+          />
+        </div>
+        {visiblePhotos.length > 1 ? (
+          <div className="grid grid-cols-4 gap-3 lg:grid-cols-1">
+            {visiblePhotos.map((photo, index) => (
+              <button
+                key={photo}
+                type="button"
+                onClick={() => setActivePhoto(index)}
+                className={`aspect-[4/3] overflow-hidden border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E] ${
+                  photo === currentPhoto ? 'border-[#7C313E]' : 'border-white/10 hover:border-white/30'
+                }`}
+                aria-label={`${title} ${index + 1}`}
+                aria-pressed={photo === currentPhoto}
+              >
+                <img
+                  src={photo}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                  onError={() => markFailed(photo)}
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function HouseVideos({ videos, title, address }) {
+  const [failedVideos, setFailedVideos] = useState([]);
+  const availableVideos = uniqueStrings(videos).filter((video) => !failedVideos.includes(video));
+
+  if (!availableVideos.length) return null;
+
+  return (
+    <section className="mt-10">
+      <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+      <div className="mt-4 grid gap-4">
+        {availableVideos.map((video) => (
+          <video
+            key={video}
+            src={video}
+            controls
+            preload="none"
+            playsInline
+            className="aspect-video w-full border border-white/10 bg-black"
+            aria-label={`${title}: ${address}`}
+            onError={() => setFailedVideos((current) => current.includes(video) ? current : [...current, video])}
+          >
+            {title}
+          </video>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function House() {
   const { id } = useParams();
-  const { building, properties, loading, error } = useBuilding(id);
+  const { building, apartmentNotes, loading, error } = useBuilding(id);
   const { openLead } = useLead();
   const { lang } = useLang();
-  const [activePhoto, setActivePhoto] = useState(0);
-  const saleProperties = getPublicSaleProperties(properties);
-  const buildingDescription = isPublicCopyAllowed(building?.description) ? building.description : '';
-  const buildingFeatures = (building?.features || []).filter(isPublicCopyAllowed);
+  const labels = {
+    year: t.common.year,
+    floors: t.common.floors,
+    entrances: t.common.entrances,
+    apartments: t.common.apartments,
+    series: t.common.series,
+    meters: t.common.meters,
+    parking: t.house.parking,
+    parkingTypes: t.search.parkingTypes,
+    architecture: t.house.architecture,
+    wallMaterial: t.house.wallMaterial,
+    floorConstruction: t.house.floorConstruction,
+    ceilingHeight: t.house.ceilingHeight,
+    elevatorCount: t.house.elevatorCount,
+    noElevators: t.house.noElevators,
+  };
+  const buildingDescription = publicText(building?.description);
 
   useEffect(() => {
-    if (loading || error) return;
+    if (loading || error) return undefined;
     if (!building) {
       const meta = document.createElement('meta');
       meta.name = 'prerender-status-code';
@@ -40,33 +301,35 @@ export default function House() {
       applySeo({ ...t.meta.notFound, robots: 'noindex, follow', path: `/house/${id}` });
       return () => meta.remove();
     }
-    const cleanup = applySeo({
+
+    return applySeo({
       title: `${building.address} ${t.meta.house.suffix}`,
-      description:
-        buildingDescription ||
-        `Дом ${building.address}: характеристики, особенности и консультация специалиста, который знает район.`,
+      description: buildingDescription || undefined,
       image: building.photos?.[0],
       path: `/house/${building.id}`,
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Place',
         name: building.address,
-        description: buildingDescription,
+        description: buildingDescription || undefined,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: `${building.street || ''}, ${building.house_number || ''}`,
+          streetAddress: [building.street, building.house_number].filter(Boolean).join(', '),
           addressLocality: building.city || 'Москва',
           addressCountry: 'RU',
         },
         geo:
           building.latitude && building.longitude
-            ? { '@type': 'GeoCoordinates', latitude: building.latitude, longitude: building.longitude }
+            ? {
+                '@type': 'GeoCoordinates',
+                latitude: building.latitude,
+                longitude: building.longitude,
+              }
             : undefined,
-        photo: building.photos || [],
+        photo: uniqueStrings(building.photos),
       },
     });
-    return cleanup;
-  }, [building, loading, error, id, lang]);
+  }, [building, buildingDescription, loading, error, id, lang]);
 
   useEffect(() => {
     if (!building) return;
@@ -86,10 +349,8 @@ export default function House() {
   if (error) {
     return (
       <div className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8">
-        <div className="eyebrow">{t.house.marker}</div>
-        <h1 className="mt-4 text-[30px] font-bold text-white">{t.house.loadErrorTitle}</h1>
-        <p role="alert" className="mt-3 max-w-xl text-[14px] text-[#b0b8bc]">{error.message}</p>
-        <Link to="/search" className="mt-6 inline-block text-[13px] text-[#c9b28c]">
+        <h1 role="alert" className="text-3xl font-bold text-white">{t.house.loadErrorTitle}</h1>
+        <Link to="/search" className="mt-6 inline-block text-base text-[#d7dcde] underline underline-offset-4">
           {t.house.backToSearch}
         </Link>
       </div>
@@ -99,357 +360,182 @@ export default function House() {
   if (!building) {
     return (
       <div className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8">
-        <div className="eyebrow">{t.house.marker}</div>
-        <h1 className="mt-4 text-[30px] font-bold text-white">{t.house.notFoundTitle}</h1>
-        <p className="mt-3 max-w-xl text-[14px] text-[#b0b8bc]">{t.house.notFoundText}</p>
+        <h1 className="text-3xl font-bold text-white">{t.house.notFoundTitle}</h1>
+        <p className="mt-3 max-w-xl text-base text-[#d7dcde]">{t.house.notFoundText}</p>
         <button
           type="button"
           onClick={() => openLead({ type: 'general' })}
-          className="mt-6 flex min-h-[46px] items-center gap-2 bg-[#c8102e] px-5 text-[13px] font-semibold text-white"
+          className={`${PRIMARY_BUTTON_CLASS} mt-6`}
         >
           {t.search.emptyCta}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
-        <Link to="/search" className="mt-6 block text-[13px] text-[#c9b28c]">
+        <Link to="/search" className="mt-6 block text-base text-[#d7dcde] underline underline-offset-4">
           {t.house.backToSearch}
         </Link>
       </div>
     );
   }
 
-  const photos = building.photos?.length ? building.photos : [];
-  const current = photos[activePhoto] || photos[0];
+  const { keyFacts, passportFacts } = getHouseFacts(building, lang, labels);
+  const typicalAreas = getTypicalAreas(apartmentNotes);
+  const livingFeatures = getLivingFeatures(building, buildingDescription, labels);
+  const district = cleanText(building.district);
+  const metro = publicText(building.metro);
+  const photos = uniqueStrings(building.photos);
+  const floorPlanPhotos = uniqueStrings(building.floor_plan_photos);
+  const houseHistory = publicText(building.history);
+
+  const openHouseLead = (type) => {
+    openLead({ type, address: building.address, building_id: building.id });
+  };
 
   return (
-    <div className="pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="pb-14">
       <div className="mx-auto max-w-[1240px] px-5 pt-8 lg:px-8 lg:pt-12">
         <Link
           to="/search"
-          className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em] text-[#8f9a9f] transition-colors hover:text-white"
+          className="inline-flex items-center gap-2 text-base text-[#b0b8bc] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.house.backToSearch}
         </Link>
 
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="eyebrow flex items-center gap-2">
-              <MapPin className="h-3 w-3" aria-hidden="true" />
-              {[building.city, building.district].filter(Boolean).join(' · ')}
-            </div>
-            <h1 className="mt-3 text-[32px] font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-[46px]">
-              {building.address}
-            </h1>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {building.is_priority ? (
-                <span className="bg-[#c9b28c] px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#1a2025]">
-                  {t.house.priorityBadge}
-                </span>
-              ) : null}
-              <span
-                className={cn(
-                  'border px-2.5 py-1 text-[10px] uppercase tracking-[0.16em]',
-                  building.expert_verified
-                    ? 'border-[#c9b28c]/40 text-[#c9b28c]'
-                    : 'border-white/15 text-[#8f9a9f]'
-                )}
-              >
-                {building.expert_verified ? t.house.verifiedBadge : t.house.unverifiedBadge}
-              </span>
-            </div>
-          </div>
-          {building.updated_at ? (
-            <p className="text-[11.5px] uppercase tracking-[0.16em] text-[#778287]">
-              {t.house.updated}: {building.updated_at}
+        <header className="mt-7">
+          {district ? (
+            <p className="flex items-center gap-2 text-base text-[#b0b8bc]">
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {district}
             </p>
           ) : null}
-        </div>
+          <h1 className="mt-3 break-words text-4xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-5xl lg:text-6xl">
+            {building.address}
+          </h1>
+          {metro ? (
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-base font-medium text-white sm:text-lg">
+              <TrainFront className="h-5 w-5 shrink-0 text-[#d7dcde]" aria-hidden="true" />
+              <span>{metro}</span>
+            </p>
+          ) : null}
+        </header>
 
-        {/* AT A GLANCE */}
-        <dl className="mt-7 grid grid-cols-2 gap-px border-y border-white/10 bg-white/10 sm:grid-cols-4">
-          {[
-            { label: t.common.year, value: building.year_built },
-            { label: t.common.floors, value: building.floors },
-            { label: t.common.entrances, value: building.entrances },
-            { label: t.common.apartments, value: building.apartments_count },
-          ].map((item) => (
-            <div key={item.label} className="bg-[#1a2025] px-4 py-4">
-              <dt className="text-[10px] uppercase tracking-[0.18em] text-[#778287]">{item.label}</dt>
-              <dd className="mt-1.5 text-[22px] font-bold text-white">{item.value || '—'}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {/* GALLERY */}
-        {photos.length ? (
-          <div className="mt-8 grid gap-3 lg:grid-cols-[1fr_180px]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden border border-white/10 bg-[#1f272b]">
-              {current ? (
-                <Image
-                  src={current}
-                  alt={`${building.address} — фотография дома`}
-                  className="h-full w-full object-cover"
-                />
-              ) : null}
-            </div>
-            {photos.length > 1 ? (
-              <div className="grid grid-cols-4 gap-3 lg:grid-cols-1">
-                {photos.map((photo, index) => (
-                  <button
-                    key={photo}
-                    type="button"
-                    onClick={() => setActivePhoto(index)}
-                    className={cn(
-                      'aspect-[4/3] overflow-hidden border transition-colors lg:aspect-[4/3]',
-                      index === activePhoto ? 'border-[#c8102e]' : 'border-white/10 hover:border-white/30'
-                    )}
-                    aria-label={`${t.house.gallery} ${index + 1}`}
-                  >
-                    <Image
-                      src={photo}
-                      alt={`${building.address} — фото ${index + 1}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                ))}
+        {keyFacts.length ? (
+          <dl className="mt-7 grid grid-cols-2 gap-3 border-y border-white/10 py-5 sm:grid-cols-3 lg:grid-cols-5">
+            {keyFacts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-sm text-[#b0b8bc]">{fact.label}</dt>
+                <dd className="mt-1 text-lg font-semibold text-white">{fact.value}</dd>
               </div>
-            ) : null}
-          </div>
+            ))}
+          </dl>
         ) : null}
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_360px] lg:gap-14">
-          <div>
-            {/* DESCRIPTION */}
-            <section>
-              <div className="eyebrow">{t.house.editorialTitle}</div>
-              {buildingDescription ? (
-                <p className="mt-4 text-[15px] leading-[1.75] text-[#d7dcde]">{buildingDescription}</p>
-              ) : null}
-            </section>
+        <HouseImageGallery
+          key={`${building.id}-photos`}
+          address={building.address}
+          photos={photos}
+          title={t.house.gallery}
+        />
 
-            {/* CHARACTERISTICS */}
-            <section className="mt-10">
-              <h2 className="text-[20px] font-bold text-white">{t.house.characteristics}</h2>
-              <dl className="mt-4 divide-y divide-white/10 border-y border-white/10">
-                {[
-                  { label: t.common.type, value: propertyTypeLabel(building) },
-                  { label: t.common.series, value: building.series_or_type },
-                  { label: t.house.architecture, value: building.architectural_style },
-                  { label: t.common.district, value: building.district },
-                  { label: t.common.street, value: building.street },
-                  { label: t.common.year, value: building.year_built },
-                  { label: t.common.floors, value: building.floors },
-                  { label: t.common.entrances, value: building.entrances },
-                  { label: t.common.apartments, value: building.apartments_count },
-                  {
-                    label: t.house.parking,
-                    value: building.parking_type
-                      ? t.search.parkingTypes[building.parking_type] || t.search.unknown
-                      : '',
-                  },
-                  {
-                    label: t.search.lift,
-                    value:
-                      building.has_lift === undefined
-                        ? ''
-                        : building.has_lift
-                          ? t.common.yes
-                          : t.common.no,
-                  },
-                ]
-                  .filter((row) => row.value)
-                  .map((row) => (
-                    <div key={row.label} className="flex items-baseline justify-between gap-6 py-3">
-                      <dt className="text-[12.5px] uppercase tracking-[0.12em] text-[#778287]">
-                        {row.label}
-                      </dt>
-                      <dd className="text-right text-[14px] text-white">{row.value}</dd>
-                    </div>
-                  ))}
+        <div className="mt-12 max-w-4xl">
+          {buildingDescription ? (
+            <section>
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.editorialTitle}</h2>
+              <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-[#e0e4e6]">
+                {buildingDescription}
+              </p>
+            </section>
+          ) : null}
+
+          {passportFacts.length ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.characteristics}</h2>
+              <dl className="mt-5 grid gap-x-10 sm:grid-cols-2">
+                {passportFacts.map((fact) => (
+                  <div
+                    key={fact.label}
+                    className="flex items-baseline justify-between gap-5 border-b border-white/10 py-4"
+                  >
+                    <dt className="text-base text-[#b0b8bc]">{fact.label}</dt>
+                    <dd className="text-right text-base font-medium text-white">{fact.value}</dd>
+                  </div>
+                ))}
               </dl>
             </section>
+          ) : null}
 
-            {/* FEATURES */}
-            {buildingFeatures.length ? (
-              <section className="mt-10">
-                <h2 className="text-[20px] font-bold text-white">{t.house.featuresTitle}</h2>
-                <ul className="mt-4 grid gap-px bg-white/10">
-                  {buildingFeatures.map((feature) => (
-                    <li key={feature} className="flex gap-3 bg-[#1a2025] py-4 text-[14px] leading-relaxed text-[#d7dcde]">
-                      <span className="mt-2 h-[5px] w-[5px] shrink-0 bg-[#c8102e]" aria-hidden="true" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {/* AVAILABLE PROPERTIES */}
-            <section className="mt-10">
-              <h2 className="text-[20px] font-bold text-white">{t.house.propertiesTitle}</h2>
-              {saleProperties.length ? (
-                <div className="mt-4 space-y-4">
-                  {saleProperties.map((property) => (
-                    <article
-                      key={property.id}
-                      id={`property-${property.id}`}
-                      className="scroll-mt-24 border border-white/10 bg-[#263033] p-5"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="border border-[#c9b28c]/40 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-[#c9b28c]">
-                              {dealLabel(property)}
-                            </span>
-                            <span className="text-[11px] uppercase tracking-[0.12em] text-[#8f9a9f]">
-                              {propertyTypeLabel(property)}
-                            </span>
-                            <span className="text-[11px] uppercase tracking-[0.12em] text-[#8f9a9f]">
-                              {property.expert_verified ? t.search.verified : t.search.notVerified}
-                            </span>
-                          </div>
-                          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                            <span className="text-[19px] font-semibold text-white">{formatPrice(property)}</span>
-                            {property.area ? (
-                              <span className="text-[13px] text-[#b0b8bc]">{formatArea(property)}</span>
-                            ) : null}
-                            {property.rooms !== undefined && property.rooms !== null ? (
-                              <span className="text-[13px] text-[#b0b8bc]">
-                                {property.rooms} {t.search.rooms.toLowerCase()}
-                              </span>
-                            ) : null}
-                            {property.floor !== undefined && property.floor !== null ? (
-                              <span className="text-[13px] text-[#b0b8bc]">
-                                {property.floor} {t.common.floorShort}
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openLead({
-                              type: 'buyer_buy',
-                              address: building.address,
-                              building_id: building.id,
-                            })
-                          }
-                          className="flex min-h-[42px] items-center gap-2 bg-[#c8102e] px-4 text-[12px] font-semibold text-white"
-                        >
-                          {t.house.propertyEnquire}
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                      {isPublicCopyAllowed(property.description) ? (
-                        <p className="mt-4 text-[13.5px] leading-relaxed text-[#b0b8bc]">{property.description}</p>
-                      ) : null}
-                      {property.features?.filter(isPublicCopyAllowed).length ? (
-                        <ul className="mt-4 flex flex-wrap gap-2">
-                          {property.features.filter(isPublicCopyAllowed).map((feature) => (
-                            <li key={feature} className="border border-white/10 px-2.5 py-1 text-[11px] text-[#d7dcde]">
-                              {feature}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-4 border border-white/10 bg-[#263033] p-5 text-[13px] leading-relaxed text-[#8f9a9f]">
-                  {t.house.noProperties}
-                </p>
-              )}
-            </section>
-
-            {building.amenities?.length ? (
-              <section className="mt-10">
-                <h2 className="text-[20px] font-bold text-white">{t.house.amenities}</h2>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {building.amenities.map((amenity) => (
-                    <li key={amenity} className="border border-white/10 px-3 py-2 text-[12px] text-[#d7dcde]">
-                      {amenity}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {/* VIDEO */}
-            {building.videos?.[0] ? (
-              <section className="mt-10">
-                <h2 className="text-[20px] font-bold text-white">{t.house.videoTitle}</h2>
-                <video
-                  src={building.videos[0]}
-                  controls
-                  preload="none"
-                  playsInline
-                  poster={photos[0]}
-                  className="mt-4 aspect-video w-full border border-white/10 bg-black"
-                >
-                  {t.house.videoTitle}
-                </video>
-              </section>
-            ) : null}
-
-            {/* MAP */}
-            <section className="mt-10">
-              <h2 className="text-[20px] font-bold text-white">{t.house.mapTitle}</h2>
-              <div className="mt-4 h-[300px] overflow-hidden border border-white/10">
-                <MapTilerEmbed title={t.house.mapTitle} />
-              </div>
-            </section>
-          </div>
-
-          {/* DECISION PANEL */}
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="border border-white/10 bg-[#263033] p-6">
-              <div className="eyebrow">{t.house.marker}</div>
-              <h2 className="mt-3 text-[21px] font-bold leading-snug text-white">
-                {t.house.decisionTitle}
-              </h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#b0b8bc]">{t.house.decisionText}</p>
-              <div className="mt-5 flex flex-col gap-2">
-                {DECISIONS.map((decision) => (
-                  <button
-                    key={decision.type}
-                    type="button"
-                    onClick={() =>
-                      openLead({
-                        type: decision.type,
-                        address: building.address,
-                        building_id: building.id,
-                      })
-                    }
-                    className={cn(
-                      'flex min-h-[46px] items-center justify-between gap-3 px-4 text-[13px] font-semibold transition-colors',
-                      decision.className
-                    )}
-                  >
-                    {t.house.decision[decision.type]}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+          {typicalAreas.length ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.layoutTitle}</h2>
+              <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+                {typicalAreas.map((note) => (
+                  <div key={note.id || `${note.layout}-${note.area}`} className="border border-white/10 p-4">
+                    <dt className="text-base font-semibold text-white">{note.layout}</dt>
+                    <dd className="mt-1 text-base text-[#d7dcde]">{note.area}</dd>
+                  </div>
                 ))}
-              </div>
-              <p className="mt-5 text-[11.5px] leading-relaxed text-[#6f7a7f]">{t.lead.disclaimer}</p>
-            </div>
-          </aside>
-        </div>
-      </div>
+              </dl>
+              <p className="mt-4 text-base leading-relaxed text-[#b0b8bc]">
+                {t.house.typicalAreasNote}
+              </p>
+            </section>
+          ) : null}
 
-      {/* STICKY MOBILE CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/10 bg-[#1a2025]/95 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <button
-          type="button"
-          onClick={() =>
-            openLead({ type: 'buyer_check', address: building.address, building_id: building.id })
-          }
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#eee7dc] text-[14px] font-semibold text-[#1a2025]"
-        >
-          {t.house.stickyCta}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
+          {livingFeatures.length ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.featuresTitle}</h2>
+              <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+                {livingFeatures.map((feature) => (
+                  <li key={feature} className="py-4 text-lg leading-relaxed text-[#e0e4e6]">
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {houseHistory ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.historyTitle}</h2>
+              <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-[#e0e4e6]">
+                {houseHistory}
+              </p>
+            </section>
+          ) : null}
+
+          {floorPlanPhotos.length ? (
+            <HouseImageGallery
+              key={`${building.id}-floor-plans`}
+              address={building.address}
+              photos={floorPlanPhotos}
+              title={t.house.floorPlansTitle}
+            />
+          ) : null}
+
+          <HouseVideos videos={building.videos} title={t.house.videoTitle} address={building.address} />
+        </div>
+
+        <section className="mt-14 border-t border-white/10 pt-10">
+          <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.contactTitle}</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={() => openHouseLead('owner_sell')} className={PRIMARY_BUTTON_CLASS}>
+              {t.house.sellApartment}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => openHouseLead('buyer_buy')} className={PRIMARY_BUTTON_CLASS}>
+              {t.house.buyInHouse}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => openHouseLead('general')}
+            className={`${PRIMARY_BUTTON_CLASS} mt-3 w-full`}
+          >
+            {t.house.contactUs}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </section>
       </div>
     </div>
   );
