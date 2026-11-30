@@ -16,11 +16,20 @@ export const PUBLIC_BUILDING_FIELDS = [
   'apartments_count',
   'ceilings',
   'has_lift',
+  'wall_material',
+  'floor_construction',
+  'floor_type',
+  'slab_type',
+  'elevator_count',
+  'elevator_type',
+  'elevators',
   'metro',
   'description',
   'features',
   'photos',
   'videos',
+  'history',
+  'floor_plan_photos',
   'latitude',
   'longitude',
   'is_published',
@@ -52,6 +61,13 @@ export const PUBLIC_PROPERTY_FIELDS = [
   'updated_at',
 ];
 
+export const PUBLIC_APARTMENT_NOTE_FIELDS = [
+  'id',
+  'building_id',
+  'layout_type',
+  'area_range',
+];
+
 export function projectFields(record, fields) {
   if (!record || typeof record !== 'object') return null;
   return Object.fromEntries(
@@ -65,6 +81,10 @@ export function projectBuilding(record) {
 
 export function projectProperty(record) {
   return projectFields(record, PUBLIC_PROPERTY_FIELDS);
+}
+
+export function projectApartmentNote(record) {
+  return projectFields(record, PUBLIC_APARTMENT_NOTE_FIELDS);
 }
 
 export function publicPropertyQuery(filters = {}) {

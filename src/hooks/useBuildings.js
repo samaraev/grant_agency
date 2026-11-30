@@ -53,7 +53,7 @@ export function usePropertyList({ limit = 200, filters = {}, enabled = true } = 
 
 export function useBuilding(id) {
   const [building, setBuilding] = useState(null);
-  const [properties, setProperties] = useState([]);
+  const [apartmentNotes, setApartmentNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -61,19 +61,21 @@ export function useBuilding(id) {
     let alive = true;
     setLoading(true);
     setError(null);
+    setBuilding(null);
+    setApartmentNotes([]);
     base44.functions
       .invoke('publicCatalog', { action: 'building', id })
       .then(({ data }) => {
         if (alive) {
           setBuilding(data?.building || null);
-          setProperties(Array.isArray(data?.properties) ? data.properties : []);
+          setApartmentNotes(Array.isArray(data?.apartmentNotes) ? data.apartmentNotes : []);
         }
       })
       .catch((cause) => {
         if (!alive) return;
         if (cause?.response?.status === 404) {
           setBuilding(null);
-          setProperties([]);
+          setApartmentNotes([]);
           return;
         }
         setError(cause instanceof Error ? cause : new Error('Building request failed'));
@@ -86,7 +88,7 @@ export function useBuilding(id) {
     };
   }, [id]);
 
-  return { building, properties, loading, error };
+  return { building, apartmentNotes, loading, error };
 }
 
 export default useBuildingList;
