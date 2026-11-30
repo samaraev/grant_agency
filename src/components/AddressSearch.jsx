@@ -14,6 +14,7 @@ export default function AddressSearch({
   size = 'lg',
   label,
   placeholder,
+  includeDistrict = true,
   autoFocus = false,
   onFreeText,
   className,
@@ -29,11 +30,12 @@ export default function AddressSearch({
     if (!query) return buildings.slice(0, 5);
     return buildings
       .filter((item) => {
-        const haystack = `${item.address} ${item.street || ''} ${item.district || ''}`.toLowerCase();
+        const district = includeDistrict ? ` ${item.district || ''}` : '';
+        const haystack = `${item.address || ''} ${item.street || ''}${district}`.toLowerCase();
         return haystack.includes(query);
       })
       .slice(0, 6);
-  }, [buildings, value]);
+  }, [buildings, includeDistrict, value]);
 
   useEffect(() => {
     const onClickOutside = (event) => {
