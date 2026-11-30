@@ -595,6 +595,16 @@ button[aria-selected]:focus-visible {
   box-shadow: 0 0 0 4px #7c313e;
 }
 
+button.language-switcher-option[aria-pressed] {
+  min-height: 36px;
+  border: 0;
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+button.language-switcher-option[aria-pressed="true"] {
+  transform: scale(1.03);
+}
+
 button[class~="hover:border-[#c9b28c]"]:hover,
 a[class~="hover:border-[#c9b28c]"]:hover {
   border-color: #7c313e;
