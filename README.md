@@ -113,10 +113,9 @@ Public pages render inside the shared shell `components/Layout.jsx` (Header + `L
 | 7 | `BuildingsDiscoverySection` | Featured entries from the primary building directory; full listings remain in `/search` |
 | 8 | `MapSection` | MapTiler map of Khamovniki beside published building details |
 | 9 | `ServicesSection` | Services from the `Service` entity |
-| 10 | `VideosSection` | Video tours from `Building.videos` |
-| 11 | `ContactsSection` | Phone, e-mail, hours, office landmark |
-| 12 | `ClusterContact` | Khamovniki point of contact, Артём |
-| 13 | `OwnerFormSection` | The existing apartment-analysis lead form, at the end of the page |
+| 10 | `ContactsSection` | Phone, e-mail, hours, office landmark |
+| 11 | `ClusterContact` | Khamovniki point of contact, Артём |
+| 12 | `OwnerFormSection` | The existing apartment-analysis lead form, at the end of the page |
 
 The Base44 published-site URL redirect keeps `/khamovniki` as a 301 to `/`; internal links target `/#khamovniki`.
 

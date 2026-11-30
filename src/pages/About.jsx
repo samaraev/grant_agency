@@ -109,13 +109,13 @@ export default function About() {
         </section>
       ) : null}
 
-      <section className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
-        <SectionHeading
-          marker={t.about.team.marker}
-          title={t.about.team.title}
-          subtitle={t.about.team.subtitle}
-        />
-        {team.length ? (
+      {team.length ? (
+        <section className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
+          <SectionHeading
+            marker={t.about.team.marker}
+            title={t.about.team.title}
+            subtitle={t.about.team.subtitle}
+          />
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {team.map((member) => (
               <article key={member.id} className="flex flex-col border border-white/10 bg-[#263033] p-6">
@@ -146,10 +146,8 @@ export default function About() {
               </article>
             ))}
           </div>
-        ) : (
-          <p className="mt-8 text-[14px] text-[#8f9a9f]">{t.about.team.empty}</p>
-        )}
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }

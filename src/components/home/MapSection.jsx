@@ -22,12 +22,6 @@ export default function MapSection({ buildings = [] }) {
             }
           />
         </div>
-        <p className="mt-5 max-w-3xl text-[12px] leading-relaxed text-[#778287]">
-          {m.note}{' '}
-          <a href="#videos" className="link-underline text-[#c9b28c]">
-            {m.videoLink}
-          </a>
-        </p>
       </div>
     </section>
   );

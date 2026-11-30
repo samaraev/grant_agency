@@ -16,11 +16,7 @@ export default function BuildingCard({ building, showFlags = false }) {
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             />
-          ) : (
-            <div className="flex h-full items-center justify-center text-[12px] text-[#6f7a7f]">
-              {t.house.noPhotos}
-            </div>
-          )}
+          ) : null}
         </div>
         {building.district ? (
           <span className="absolute left-0 top-0 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-[#c9b28c]">

@@ -28,7 +28,7 @@ const en = {
     search: {
       title: 'The portfolio — GRANT',
       description:
-        'Addresses in Moscow and the Moscow Region: mansions, club houses, residences and country houses. Search by address or district, some properties are shown on a personal request.',
+        'Addresses in Moscow and the Moscow Region: mansions, club houses, apartments and country houses. Search by address or district, some properties are shown on a personal request.',
     },
     owners: {
       title: 'For owners — GRANT. What is happening with your house',
@@ -43,7 +43,7 @@ const en = {
     about: {
       title: 'About us — GRANT. Private real estate in Moscow and the Moscow Region',
       description:
-        'An agency working with historic houses and club residences: archives, structure, neighbours, sales history. People you can come to with a question about your own house.',
+        'An agency working with historic houses and club apartment buildings: archives, structure, neighbours, sales history. People you can come to with a question about your own house.',
     },
     services: {
       title: 'Services — GRANT',
@@ -130,13 +130,13 @@ const en = {
         'We help owners understand the price, liquidity and sale prospects of an apartment on the Khamovniki secondary market. We work with specific buildings, their characteristics and the real state of the market.',
       searchLabel: 'Find your building',
       searchPlaceholder: 'For example: 17 Prechistenka St.',
-      searchHint: 'Start typing an address and we will show buildings from our database',
+      searchHint: 'Start typing an address to find buildings in our directory',
       searchButton: 'Find the address',
       primaryCta: 'Get a price and liquidity review of the apartment',
       secondaryCta: 'Browse all addresses',
-      addressesInDb: 'addresses in the database',
+      addressesInDb: 'addresses in the directory',
       coverage: 'Moscow: Khamovniki and the centre',
-      coverCaption: 'A building from our database',
+      coverCaption: 'A building from our directory',
       imageAlt: 'A building in Khamovniki: a facade on a quiet lane',
       trustLine: 'You speak to a person who knows this building, its entrance and its sales history personally.',
       contactsLabel: 'Get in touch',
@@ -176,8 +176,8 @@ const en = {
         { title: 'Competing offers', text: 'What is for sale in the same building and next door, at what price and for how long. Without that, a price is a guess.' },
         { title: 'Demand and liquidity', text: 'How often apartments like this reach a deal, who buys them and where they are weak on the market.' },
       ],
-      examplesTitle: 'Khamovniki buildings in our database',
-      note: 'Building data is entered by hand: series, year, entrances, courtyard and apartment specifics. If a building is not in the database, leave the address and we will look into it.',
+      examplesTitle: 'Khamovniki buildings in our directory',
+      note: 'We collect details about building series, year, entrances, courtyards and apartment features. If the building you need is not in the directory, leave its address and we will prepare the information.',
       open: 'Open the building',
     },
     ownerBlock: {
@@ -215,7 +215,7 @@ const en = {
       badgeVerified: 'Data verified',
       all: 'All addresses',
       cluster: 'Khamovniki cluster',
-      empty: 'No published Khamovniki buildings in the database yet. Leave an address and we will look into the building.',
+      empty: 'Looking for a particular building? Leave the address and we will prepare the information.',
     },
     map: {
       marker: '05 / MAP',
@@ -224,7 +224,6 @@ const en = {
       selectBuilding: 'Choose a building',
       openHouse: 'Open the building',
       contactAbout: 'Discuss this address',
-      noVideo: 'The film for this building is still being shot',
     },
     buyersBlock: {
       marker: '06 / FOR BUYERS',
@@ -243,7 +242,7 @@ const en = {
     premium: {
       marker: '07 / PREMIUM PROPERTY',
       title: 'Premium property by GRANT',
-      subtitle: 'Alongside its focus on Khamovniki residential property, GRANT represents private residences, mansions and country properties in Moscow and the Moscow Region.',
+      subtitle: 'Alongside its focus on Khamovniki residential property, GRANT represents private apartments, mansions and country properties in Moscow and the Moscow Region.',
     },
     foundation: {
       marker: '09 / FOUNDATIONS',
@@ -307,7 +306,6 @@ const en = {
     typicalIssues: 'Typical questions',
     liquidity: 'How it sells',
     gallery: 'Photos of the building',
-    noPhotos: 'Photos of this building are still in progress',
     videoTitle: 'Video from inside',
     mapTitle: 'Neighborhood map',
     decisionTitle: 'What would you like to do?',
@@ -321,7 +319,7 @@ const en = {
     verifiedBadge: 'Data verified by an expert',
     stickyCta: 'Get a price and liquidity review',
     notFoundTitle: 'Building not found',
-    notFoundText: 'This address may not be in our database yet. Leave it and we will prepare the details.',
+    notFoundText: 'This address may not be in the directory. Leave it and we will prepare the details.',
     updated: 'Updated',
   },
   owners: {
@@ -345,7 +343,7 @@ const en = {
       title: 'How the consultation goes',
       steps: [
         { title: 'Request', text: 'You leave an address and a phone number. We reply within one business day.' },
-        { title: 'Preparation', text: 'Before we talk, we look at your building in our database: facts, viewing history, competitors.' },
+        { title: 'Preparation', text: 'Before we talk, we review your building: facts, viewing history and competitors.' },
         { title: 'Conversation', text: 'Ninety minutes on the substance: what is happening with your apartment and what the options are.' },
         { title: 'Decision', text: 'You decide whether you need further help. No pressure, no obligations.' },
       ],
@@ -443,7 +441,7 @@ const en = {
   about: {
     marker: 'ABOUT US',
     title: 'An agency for those who choose a house seriously',
-    lead: 'GRANT is a private real estate agency in Moscow and the Moscow Region. We work with historic houses, club residences and country estates and know them from the inside rather than from photographs: archives, structure, neighbours, sales history.',
+    lead: 'GRANT is a private real estate agency in Moscow and the Moscow Region. We work with historic houses, club apartment buildings and country estates and know them from the inside rather than from photographs: archives, structure, neighbours, sales history.',
     story: [
       'Our work started not with listings but with conversations: owners asked what was happening with their house, whether to sell now, why the neighbouring apartment went for more.',
       'Answering such questions takes more than general market knowledge: the architect, the year built, the state of the floors, the chain of ownership, which neighbours are selling.',
@@ -462,7 +460,6 @@ const en = {
       marker: '02 / TEAM',
       title: 'Who you will be talking to',
       subtitle: 'People you can meet in the office and on site.',
-      empty: 'Team information is coming soon.',
     },
     claims: {
       marker: '03 / VERIFIED CLAIMS',
@@ -470,7 +467,6 @@ const en = {
       subtitle:
         'We publish claims about the agency only after they are checked. Below are the ones with documents behind them. Everything else stays in the conversation, not in advertising.',
       verified: 'Verified',
-      empty: 'No verified claims yet: we publish only what we can prove.',
     },
     photoAlt: 'A map of the neighbourhood on a desk',
   },
@@ -584,8 +580,6 @@ const en = {
         text: 'We contact you by phone, Telegram, WhatsApp or email, depending on the channel you chose. If you choose a messenger, data processing inside it is also governed by that service’s own rules.',
       },
     ],
-    placeholderNote:
-      'This is template text demonstrating the structure. Replace the company details, address and processing procedure with real ones and have the document reviewed by a lawyer.',
   },
   lead: {
     title: 'Request',
@@ -593,7 +587,7 @@ const en = {
     typeLabel: 'What are you interested in',
     addressLabel: 'Building address',
     addressPlaceholder: 'Street, number',
-    addressHint: 'Pick from the database or type the address manually',
+    addressHint: 'Pick from the directory or type the address manually',
     nameLabel: 'Your name',
     namePlaceholder: 'Name',
     phoneLabel: 'Phone',
@@ -648,7 +642,7 @@ const en = {
     },
   },
   footer: {
-    about: 'A private real estate agency in Moscow and the Moscow Region: historic houses, club residences, country estates and a closed portfolio of addresses.',
+    about: 'A private real estate agency in Moscow and the Moscow Region: historic houses, club apartment buildings, country estates and a closed portfolio of addresses.',
     navTitle: 'Sections',
     contactsTitle: 'Contacts',
     legalTitle: 'Documents',
