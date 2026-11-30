@@ -111,7 +111,7 @@ Public pages render inside the shared shell `components/Layout.jsx` (Header + `L
 | 5 | `ClusterProcess` | Request → qualified conversation → agreement → deal |
 | 6 | `ClusterLimits` | Four explicit limits on valuations, promises, new builds and publication without consent |
 | 7 | `BuildingsDiscoverySection` | Featured entries from the primary building directory; full listings remain in `/search` |
-| 8 | `MapSection` | MapTiler map of Khamovniki beside published building details |
+| 8 | `MapSection` | Published building map with compact marker popups linking to building details |
 | 9 | `ServicesSection` | Services from the `Service` entity |
 | 10 | `ContactsSection` | Phone, e-mail, hours, office landmark |
 | 11 | `ClusterContact` | Khamovniki point of contact, Артём |

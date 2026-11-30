@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
@@ -34,13 +34,41 @@ function hasCoordinates(building) {
   );
 }
 
+function createBuildingPopup(building, onOpen) {
+  const card = document.createElement('div');
+  card.style.minWidth = '180px';
+  card.style.color = '#1a2025';
+
+  const address = document.createElement('p');
+  address.textContent = building.address;
+  address.style.margin = '0';
+  address.style.fontSize = '14px';
+  address.style.fontWeight = '600';
+  address.style.lineHeight = '1.4';
+
+  const link = document.createElement('a');
+  link.href = `/house/${encodeURIComponent(building.id)}`;
+  link.textContent = t.homepage.map.details;
+  link.className =
+    'mt-3 inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-[12px] font-semibold text-primary-foreground shadow hover:bg-primary/90';
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    onOpen(building.id);
+  });
+
+  card.append(address, link);
+  return card;
+}
+
 export default function BuildingsMap({
   buildings = [],
   onContact,
   className = '',
   height = 'h-[420px] lg:h-[540px]',
+  compactPopups = false,
 }) {
   const [selected, setSelected] = useState(buildings[0] || null);
+  const navigate = useNavigate();
   const mapContainer = useRef(null);
   const map = useRef(null);
   const markers = useRef(null);
@@ -72,10 +100,17 @@ export default function BuildingsMap({
     markers.current.clearLayers();
     mappedBuildings.forEach((building) => {
       const marker = L.marker([Number(building.latitude), Number(building.longitude)], { icon: markerIcon });
-      const tooltip = document.createElement('span');
-      tooltip.textContent = building.address;
-      marker.bindTooltip(tooltip);
-      marker.on('click', () => setSelected(building));
+      if (compactPopups) {
+        marker.bindPopup(
+          createBuildingPopup(building, (id) => navigate(`/house/${id}`)),
+          { maxWidth: 240 }
+        );
+      } else {
+        const tooltip = document.createElement('span');
+        tooltip.textContent = building.address;
+        marker.bindTooltip(tooltip);
+        marker.on('click', () => setSelected(building));
+      }
       marker.addTo(markers.current);
     });
 
@@ -89,10 +124,10 @@ export default function BuildingsMap({
     } else {
       map.current.setView(DEFAULT_CENTER, 13);
     }
-  }, [mappedBuildings]);
+  }, [compactPopups, mappedBuildings, navigate]);
 
   return (
-    <div className={cn('grid gap-6 lg:grid-cols-[1fr_360px]', className)}>
+    <div className={cn(compactPopups ? 'w-full' : 'grid gap-6 lg:grid-cols-[1fr_360px]', className)}>
       <div className={cn('relative overflow-hidden border border-white/10 bg-[#1f272b]', height)}>
         <div ref={mapContainer} className="h-full w-full" aria-label={t.home.map.title} />
         {mappedBuildings.length === 0 ? (
@@ -104,7 +139,7 @@ export default function BuildingsMap({
         ) : null}
       </div>
 
-      <aside className="flex flex-col border border-white/10 bg-[#263033]">
+      {!compactPopups && <aside className="flex flex-col border border-white/10 bg-[#263033]">
         {selected && buildings.length > 1 ? (
           <div className="border-b border-white/10 p-4">
             <label htmlFor="building-map-selection" className="sr-only">
@@ -192,7 +227,7 @@ export default function BuildingsMap({
             {t.search.noResults}
           </div>
         )}
-      </aside>
+      </aside>}
     </div>
   );
 }

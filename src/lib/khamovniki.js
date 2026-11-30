@@ -16,7 +16,7 @@ export function publishedKhamovniki(buildings = []) {
   return buildings.filter((item) => item.is_published !== false && isKhamovniki(item)).sort(byPriority);
 }
 
-/** Избранная подборка главной: шесть домов справочника в заданном порядке. */
+/** Опубликованная избранная подборка главной в порядке из базы данных. */
 export function featuredBuildings(buildings = []) {
   return buildings
     .filter((item) => item.is_featured && item.is_published !== false)
