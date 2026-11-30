@@ -596,7 +596,7 @@ button[aria-selected]:focus-visible {
 }
 
 button.language-switcher-option[aria-pressed] {
-  min-height: 36px;
+  min-height: 27px;
   border: 0;
   transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
 }
