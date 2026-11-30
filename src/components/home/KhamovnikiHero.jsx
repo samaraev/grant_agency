@@ -3,6 +3,7 @@ import { ArrowRight, Phone } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import AddressSearch from '@/components/AddressSearch';
 import { useLead } from '@/components/LeadProvider';
+import { Button } from '@/components/ui/button';
 import { HERO_IMAGE } from '@/lib/sample-buildings';
 import { track } from '@/lib/track';
 import { t } from '@/lib/i18n';
@@ -37,38 +38,35 @@ export default function KhamovnikiHero({ buildings = [], settings, cover }) {
                 buildings={buildings}
                 label={c.searchLabel}
                 placeholder={c.searchPlaceholder}
+                buttonClassName="rounded-md bg-primary text-primary-foreground shadow hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               />
               <p className="mt-3 text-[12px] text-[#778287]">{c.searchHint}</p>
             </div>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <button
+              <Button
                 type="button"
+                size="lg"
                 onClick={() => {
                   track(t.track.ctaClick, { cta: 'hero_owner' });
                   openLead({ type: 'owner_appraise', cluster: 'khamovniki' });
                 }}
-                className="flex min-h-[50px] items-center justify-center gap-2 bg-[#eee7dc] px-6 text-[14px] font-semibold text-foreground transition-colors hover:bg-white"
+                className="min-h-[50px] px-6 text-[14px] font-semibold"
               >
                 {c.primaryCta}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="lg"
                 onClick={() => {
                   track(t.track.ctaClick, { cta: 'hero_buyer' });
                   openLead({ type: 'buyer_buy', cluster: 'khamovniki' });
                 }}
-                className="flex min-h-[50px] items-center justify-center gap-2 border border-white/20 px-6 text-[14px] font-medium text-white transition-colors hover:border-[#c9b28c] hover:text-[#c9b28c]"
+                className="min-h-[50px] px-6 text-[14px] font-semibold"
               >
                 {c.secondaryCta}
-              </button>
-              <a
-                href="#homepage-buildings"
-                className="flex min-h-[50px] items-center justify-center gap-2 border border-white/20 px-6 text-[14px] font-medium text-white transition-colors hover:border-[#c9b28c] hover:text-[#c9b28c]"
-              >
-                {c.catalogCta}
-              </a>
+              </Button>
             </div>
 
             {phone ? (

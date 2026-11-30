@@ -1,14 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
-import { dealLabel, formatArea, formatPrice } from '@/lib/price';
-import { getPublicSaleProperties } from '@/lib/publicListings';
 import { t } from '@/lib/i18n';
 
 export default function FeaturedBuildingCard({ building }) {
   const d = t.homepage.discovery;
-  const properties = getPublicSaleProperties(building.properties);
-  const property = properties.length === 1 ? properties[0] : null;
   const meta = [
     building.floors ? `${building.floors} ${d.floorsUnit}` : null,
     building.ceilings ? `${d.ceilingsLabel} ${building.ceilings} ${d.meterUnit}` : null,
@@ -34,11 +30,6 @@ export default function FeaturedBuildingCard({ building }) {
               {building.year_built} · {d.fromDirectory}
             </span>
           ) : null}
-          {property ? (
-            <span className="absolute right-0 top-0 border-b border-l border-white/15 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-white">
-              {dealLabel(property)}
-            </span>
-          ) : null}
         </div>
       </Link>
 
@@ -48,22 +39,6 @@ export default function FeaturedBuildingCard({ building }) {
             {building.address}
           </Link>
         </h3>
-        {property ? (
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[15px] font-semibold text-[#c9b28c]">{formatPrice(property)}</span>
-            {property.area ? (
-              <span className="text-[11.5px] uppercase tracking-[0.12em] text-[#778287]">
-                {formatArea(property)}
-              </span>
-            ) : null}
-          </div>
-        ) : properties.length ? (
-          <p className="mt-2 text-[12px] uppercase tracking-[0.12em] text-[#c9b28c]">
-            {t.search.availableProperties}: {properties.length}
-          </p>
-        ) : (
-          <p className="mt-2 text-[12px] text-[#778287]">{t.house.noProperties}</p>
-        )}
         {meta ? (
           <p className="mt-2 text-[11.5px] uppercase tracking-[0.1em] text-[#8f9a9f]">{meta}</p>
         ) : null}
