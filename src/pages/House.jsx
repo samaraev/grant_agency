@@ -7,7 +7,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLead } from '@/components/LeadProvider';
 import { useBuilding } from '@/hooks/useBuildings';
 import { dealLabel, formatArea, formatPrice, propertyTypeLabel } from '@/lib/price';
-import { base44 } from '@/api/base44Client';
 import { applySeo } from '@/lib/seo';
 import { track } from '@/lib/track';
 import { t } from '@/lib/i18n';
@@ -22,21 +21,13 @@ const DECISIONS = [
 
 export default function House() {
   const { id } = useParams();
-  const { building, loading } = useBuilding(id);
+  const { building, properties, loading, error } = useBuilding(id);
   const { openLead } = useLead();
   const { lang } = useLang();
   const [activePhoto, setActivePhoto] = useState(0);
-  const [notes, setNotes] = useState([]);
 
   useEffect(() => {
-    if (!id) return;
-    base44.entities.ApartmentNote.filter({ building_id: id }, { limit: 20 })
-      .then((page) => setNotes(page?.items || []))
-      .catch(() => setNotes([]));
-  }, [id]);
-
-  useEffect(() => {
-    if (loading) return;
+    if (loading || error) return;
     if (!building) {
       const meta = document.createElement('meta');
       meta.name = 'prerender-status-code';
@@ -71,7 +62,7 @@ export default function House() {
       },
     });
     return cleanup;
-  }, [building, loading, id, lang]);
+  }, [building, loading, error, id, lang]);
 
   useEffect(() => {
     if (!building) return;
@@ -84,6 +75,19 @@ export default function House() {
         <Skeleton className="h-8 w-64 bg-white/10" />
         <Skeleton className="mt-6 aspect-[16/9] w-full bg-white/10" />
         <Skeleton className="mt-6 h-24 w-full bg-white/10" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8">
+        <div className="eyebrow">{t.house.marker}</div>
+        <h1 className="mt-4 text-[30px] font-bold text-white">{t.house.loadErrorTitle}</h1>
+        <p role="alert" className="mt-3 max-w-xl text-[14px] text-[#b0b8bc]">{error.message}</p>
+        <Link to="/search" className="mt-6 inline-block text-[13px] text-[#c9b28c]">
+          {t.house.backToSearch}
+        </Link>
       </div>
     );
   }
@@ -132,31 +136,22 @@ export default function House() {
             <h1 className="mt-3 text-[32px] font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-[46px]">
               {building.address}
             </h1>
-            {building.is_priority || building.expert_verified ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {building.is_priority ? (
-                  <span className="bg-[#c9b28c] px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#1a2025]">
-                    {t.house.priorityBadge}
-                  </span>
-                ) : null}
-                {building.expert_verified ? (
-                  <span className="border border-[#c9b28c]/40 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#c9b28c]">
-                    {t.house.verifiedBadge}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-              <span className="border border-[#c9b28c]/40 px-2 py-1 text-[10px] uppercase tracking-[0.18em] text-[#c9b28c]">
-                {dealLabel(building)}
-              </span>
-              <span className="text-[12px] uppercase tracking-[0.14em] text-[#b0b8bc]">
-                {propertyTypeLabel(building)}
-              </span>
-              <span className="text-[16px] font-semibold text-white">{formatPrice(building)}</span>
-              {building.area ? (
-                <span className="text-[12px] text-[#778287]">{formatArea(building)}</span>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {building.is_priority ? (
+                <span className="bg-[#c9b28c] px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#1a2025]">
+                  {t.house.priorityBadge}
+                </span>
               ) : null}
+              <span
+                className={cn(
+                  'border px-2.5 py-1 text-[10px] uppercase tracking-[0.16em]',
+                  building.expert_verified
+                    ? 'border-[#c9b28c]/40 text-[#c9b28c]'
+                    : 'border-white/15 text-[#8f9a9f]'
+                )}
+              >
+                {building.expert_verified ? t.house.verifiedBadge : t.house.unverifiedBadge}
+              </span>
             </div>
           </div>
           {building.updated_at ? (
@@ -172,9 +167,7 @@ export default function House() {
             { label: t.common.year, value: building.year_built },
             { label: t.common.floors, value: building.floors },
             { label: t.common.entrances, value: building.entrances },
-            building.property_type && building.property_type !== 'residential'
-              ? { label: t.common.area, value: building.area ? formatArea(building) : '' }
-              : { label: t.common.apartments, value: building.apartments_count },
+            { label: t.common.apartments, value: building.apartments_count },
           ].map((item) => (
             <div key={item.label} className="bg-[#1a2025] px-4 py-4">
               <dt className="text-[10px] uppercase tracking-[0.18em] text-[#778287]">{item.label}</dt>
@@ -235,16 +228,29 @@ export default function House() {
               <dl className="mt-4 divide-y divide-white/10 border-y border-white/10">
                 {[
                   { label: t.common.type, value: propertyTypeLabel(building) },
-                  { label: t.common.deal, value: dealLabel(building) },
-                  { label: t.common.area, value: building.area ? formatArea(building) : '' },
-                  { label: t.common.price, value: formatPrice(building) },
                   { label: t.common.series, value: building.series_or_type },
+                  { label: t.house.architecture, value: building.architectural_style },
                   { label: t.common.district, value: building.district },
                   { label: t.common.street, value: building.street },
                   { label: t.common.year, value: building.year_built },
                   { label: t.common.floors, value: building.floors },
                   { label: t.common.entrances, value: building.entrances },
                   { label: t.common.apartments, value: building.apartments_count },
+                  {
+                    label: t.house.parking,
+                    value: building.parking_type
+                      ? t.search.parkingTypes[building.parking_type] || t.search.unknown
+                      : '',
+                  },
+                  {
+                    label: t.search.lift,
+                    value:
+                      building.has_lift === undefined
+                        ? ''
+                        : building.has_lift
+                          ? t.common.yes
+                          : t.common.no,
+                  },
                 ]
                   .filter((row) => row.value)
                   .map((row) => (
@@ -273,36 +279,94 @@ export default function House() {
               </section>
             ) : null}
 
-            {/* APARTMENT NOTES */}
-            {notes.length ? (
-              <section className="mt-10">
-                <h2 className="text-[20px] font-bold text-white">{t.house.layoutTitle}</h2>
+            {/* AVAILABLE PROPERTIES */}
+            <section className="mt-10">
+              <h2 className="text-[20px] font-bold text-white">{t.house.propertiesTitle}</h2>
+              {properties.length ? (
                 <div className="mt-4 space-y-4">
-                  {notes.map((note) => (
-                    <div key={note.id} className="border border-white/10 bg-[#263033] p-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-[16px] font-semibold text-white">{note.layout_type}</h3>
-                        {note.area_range ? (
-                          <span className="text-[12px] uppercase tracking-[0.14em] text-[#c9b28c]">
-                            {note.area_range}
-                          </span>
-                        ) : null}
+                  {properties.map((property) => (
+                    <article
+                      key={property.id}
+                      id={`property-${property.id}`}
+                      className="scroll-mt-24 border border-white/10 bg-[#263033] p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="border border-[#c9b28c]/40 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-[#c9b28c]">
+                              {dealLabel(property)}
+                            </span>
+                            <span className="text-[11px] uppercase tracking-[0.12em] text-[#8f9a9f]">
+                              {propertyTypeLabel(property)}
+                            </span>
+                            <span className="text-[11px] uppercase tracking-[0.12em] text-[#8f9a9f]">
+                              {property.expert_verified ? t.search.verified : t.search.notVerified}
+                            </span>
+                          </div>
+                          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                            <span className="text-[19px] font-semibold text-white">{formatPrice(property)}</span>
+                            {property.area ? (
+                              <span className="text-[13px] text-[#b0b8bc]">{formatArea(property)}</span>
+                            ) : null}
+                            {property.rooms !== undefined && property.rooms !== null ? (
+                              <span className="text-[13px] text-[#b0b8bc]">
+                                {property.rooms} {t.search.rooms.toLowerCase()}
+                              </span>
+                            ) : null}
+                            {property.floor !== undefined && property.floor !== null ? (
+                              <span className="text-[13px] text-[#b0b8bc]">
+                                {property.floor} {t.common.floorShort}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openLead({
+                              type: 'buyer_buy',
+                              address: building.address,
+                              building_id: building.id,
+                            })
+                          }
+                          className="flex min-h-[42px] items-center gap-2 bg-[#c8102e] px-4 text-[12px] font-semibold text-white"
+                        >
+                          {t.house.propertyEnquire}
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
                       </div>
-                      {note.typical_issues ? (
-                        <p className="mt-3 text-[13.5px] leading-relaxed text-[#b0b8bc]">
-                          <span className="text-[#778287]">{t.house.typicalIssues}: </span>
-                          {note.typical_issues}
-                        </p>
+                      {property.description ? (
+                        <p className="mt-4 text-[13.5px] leading-relaxed text-[#b0b8bc]">{property.description}</p>
                       ) : null}
-                      {note.liquidity_note ? (
-                        <p className="mt-2 text-[13.5px] leading-relaxed text-[#b0b8bc]">
-                          <span className="text-[#778287]">{t.house.liquidity}: </span>
-                          {note.liquidity_note}
-                        </p>
+                      {property.features?.length ? (
+                        <ul className="mt-4 flex flex-wrap gap-2">
+                          {property.features.map((feature) => (
+                            <li key={feature} className="border border-white/10 px-2.5 py-1 text-[11px] text-[#d7dcde]">
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
                       ) : null}
-                    </div>
+                    </article>
                   ))}
                 </div>
+              ) : (
+                <p className="mt-4 border border-white/10 bg-[#263033] p-5 text-[13px] leading-relaxed text-[#8f9a9f]">
+                  {t.house.noProperties}
+                </p>
+              )}
+            </section>
+
+            {building.amenities?.length ? (
+              <section className="mt-10">
+                <h2 className="text-[20px] font-bold text-white">{t.house.amenities}</h2>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {building.amenities.map((amenity) => (
+                    <li key={amenity} className="border border-white/10 px-3 py-2 text-[12px] text-[#d7dcde]">
+                      {amenity}
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
 

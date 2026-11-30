@@ -16,8 +16,8 @@ export default function AddressSearch({
   placeholder,
   includeDistrict = true,
   autoFocus = false,
-  onFreeText,
-  className,
+  onFreeText = null,
+  className = '',
 }) {
   const navigate = useNavigate();
   const [value, setValue] = useState('');

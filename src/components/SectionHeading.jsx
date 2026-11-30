@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-export default function SectionHeading({ marker, title, subtitle, align = 'left', className, level = 2 }) {
+export default function SectionHeading({ marker, title, subtitle, align = 'left', className = '', level = 2 }) {
   const Heading = level === 1 ? 'h1' : 'h2';
   return (
     <div className={cn('max-w-3xl', align === 'center' && 'mx-auto text-center', className)}>

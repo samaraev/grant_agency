@@ -1,25 +1,105 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
-import MapTilerEmbed from '@/components/MapTilerEmbed';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-export default function BuildingsMap({ buildings = [], onContact, className, height = 'h-[420px] lg:h-[540px]' }) {
+const DEFAULT_CENTER = [55.72856, 37.57656];
+const markerIcon = L.icon({
+  iconUrl: markerIconUrl,
+  iconRetinaUrl: markerIcon2xUrl,
+  shadowUrl: markerShadowUrl,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
+
+function hasCoordinates(building) {
+  const latitude = Number(building.latitude);
+  const longitude = Number(building.longitude);
+  return (
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180
+  );
+}
+
+export default function BuildingsMap({
+  buildings = [],
+  onContact,
+  className = '',
+  height = 'h-[420px] lg:h-[540px]',
+}) {
   const [selected, setSelected] = useState(buildings[0] || null);
+  const mapContainer = useRef(null);
+  const map = useRef(null);
+  const markers = useRef(null);
+  const mappedBuildings = useMemo(() => buildings.filter(hasCoordinates), [buildings]);
+
+  useEffect(() => {
+    if (!mapContainer.current || map.current) return undefined;
+    const instance = L.map(mapContainer.current, { scrollWheelZoom: false }).setView(DEFAULT_CENTER, 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(instance);
+    markers.current = L.featureGroup().addTo(instance);
+    map.current = instance;
+
+    return () => {
+      instance.remove();
+      map.current = null;
+      markers.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     setSelected((current) => buildings.find((building) => building.id === current?.id) || buildings[0] || null);
   }, [buildings]);
 
+  useEffect(() => {
+    if (!map.current || !markers.current) return;
+    markers.current.clearLayers();
+    mappedBuildings.forEach((building) => {
+      const marker = L.marker([Number(building.latitude), Number(building.longitude)], { icon: markerIcon });
+      const tooltip = document.createElement('span');
+      tooltip.textContent = building.address;
+      marker.bindTooltip(tooltip);
+      marker.on('click', () => setSelected(building));
+      marker.addTo(markers.current);
+    });
+
+    if (mappedBuildings.length > 1) {
+      map.current.fitBounds(markers.current.getBounds(), { padding: [28, 28], maxZoom: 15 });
+    } else if (mappedBuildings.length === 1) {
+      map.current.setView(
+        [Number(mappedBuildings[0].latitude), Number(mappedBuildings[0].longitude)],
+        15
+      );
+    } else {
+      map.current.setView(DEFAULT_CENTER, 13);
+    }
+  }, [mappedBuildings]);
+
   return (
     <div className={cn('grid gap-6 lg:grid-cols-[1fr_360px]', className)}>
-      <div className={cn('relative overflow-hidden border border-white/10', height)}>
-        <MapTilerEmbed title={t.home.map.title} />
-        {buildings.length === 0 ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#1a2025]/70 text-[13px] text-[#b0b8bc]">
-            {t.common.empty}
+      <div className={cn('relative overflow-hidden border border-white/10 bg-[#1f272b]', height)}>
+        <div ref={mapContainer} className="h-full w-full" aria-label={t.home.map.title} />
+        {mappedBuildings.length === 0 ? (
+          <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[#1a2025]/15 p-4">
+            <p className="bg-[#1a2025]/90 px-4 py-2 text-center text-[12px] text-white">
+              {t.search.noCoordinates}
+            </p>
           </div>
         ) : null}
       </div>
@@ -58,9 +138,11 @@ export default function BuildingsMap({ buildings = [], onContact, className, hei
                   className="h-full w-full object-cover"
                 />
               ) : null}
-              <span className="absolute bottom-0 left-0 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-[#c9b28c]">
-                {selected.district}
-              </span>
+              {selected.district ? (
+                <span className="absolute bottom-0 left-0 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-[#c9b28c]">
+                  {selected.district}
+                </span>
+              ) : null}
             </div>
 
             <div className="flex flex-1 flex-col p-5">

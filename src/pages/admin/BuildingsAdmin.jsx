@@ -2,23 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { Download, Plus, Search, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import BuildingForm from '@/components/admin/BuildingForm';
+import PropertyCatalogAdmin from '@/components/admin/PropertyCatalogAdmin';
+import ApartmentNotesAdmin from '@/components/admin/ApartmentNotesAdmin';
 import { base44 } from '@/api/base44Client';
 import { downloadCsv, parseCsv, toCsv } from '@/lib/csv';
-import { dealLabel, formatPrice } from '@/lib/price';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { normalizeBuildingAddress } from '../../../base44/shared/publicCatalog.js';
 
 const CSV_COLUMNS = [
   'address',
-  'property_type',
-  'deal_type',
-  'price',
-  'area',
   'district',
   'street',
   'house_number',
   'year_built',
   'series_or_type',
+  'architectural_style',
+  'amenities',
+  'parking_type',
+  'has_lift',
+  'ceilings',
   'floors',
   'entrances',
   'apartments_count',
@@ -33,7 +36,9 @@ const CSV_COLUMNS = [
 export default function BuildingsAdmin() {
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [adminError, setAdminError] = useState('');
   const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState('buildings');
   const [editing, setEditing] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importReport, setImportReport] = useState(null);
@@ -41,9 +46,13 @@ export default function BuildingsAdmin() {
 
   const load = () => {
     setLoading(true);
+    setAdminError('');
     base44.entities.Building.list({ sort: '-updated_at', limit: 500 })
       .then((page) => setBuildings(page?.items || []))
-      .catch(() => setBuildings([]))
+      .catch((cause) => {
+        setBuildings([]);
+        setAdminError(cause?.message || t.admin.common.error);
+      })
       .finally(() => setLoading(false));
   };
 
@@ -73,7 +82,11 @@ export default function BuildingsAdmin() {
     try {
       const text = await file.text();
       const rows = parseCsv(text);
-      const byAddress = new Map(buildings.map((item) => [String(item.address).toLowerCase(), item]));
+      const byAddress = new Map(
+        buildings.map((item) => [normalizeBuildingAddress(item.address), item])
+      );
+      const pendingByAddress = new Map();
+      const updateIndexById = new Map();
       const toCreate = [];
       const toUpdate = [];
 
@@ -81,15 +94,17 @@ export default function BuildingsAdmin() {
         if (!row.address) return;
         const payload = {
           address: row.address,
-          property_type: row.property_type || 'residential',
-          deal_type: row.deal_type || 'sale',
-          price: row.price ? Number(row.price) : null,
-          area: row.area ? Number(row.area) : null,
           district: row.district || '',
           street: row.street || '',
           house_number: row.house_number || '',
           year_built: row.year_built ? Number(row.year_built) : null,
           series_or_type: row.series_or_type || '',
+          architectural_style: row.architectural_style || '',
+          amenities: (row.amenities || '').split(';').map((line) => line.trim()).filter(Boolean),
+          parking_type: row.parking_type || 'unknown',
+          ...(row.has_lift === 'true' ? { has_lift: true } : {}),
+          ...(row.has_lift === 'false' ? { has_lift: false } : {}),
+          ceilings: row.ceilings ? Number(row.ceilings) : null,
           floors: row.floors ? Number(row.floors) : null,
           entrances: row.entrances ? Number(row.entrances) : null,
           apartments_count: row.apartments_count ? Number(row.apartments_count) : null,
@@ -104,16 +119,35 @@ export default function BuildingsAdmin() {
           ...(row.verified_by ? { verified_by: row.verified_by } : {}),
           updated_at: new Date().toISOString().slice(0, 10),
         };
-        const existing = byAddress.get(row.address.toLowerCase());
-        if (existing) toUpdate.push({ id: existing.id, ...payload });
-        else toCreate.push({ ...payload, is_published: row.is_published !== 'false', photos: [] });
+        const key = normalizeBuildingAddress(row.address);
+        const existing = byAddress.get(key);
+        if (existing && updateIndexById.has(existing.id)) {
+          const index = updateIndexById.get(existing.id);
+          toUpdate[index] = { ...toUpdate[index], ...payload };
+        } else if (existing) {
+          updateIndexById.set(existing.id, toUpdate.length);
+          toUpdate.push({ id: existing.id, ...payload });
+        }
+        else if (pendingByAddress.has(key)) {
+          const index = pendingByAddress.get(key);
+          toCreate[index] = { ...toCreate[index], ...payload };
+        } else {
+          pendingByAddress.set(key, toCreate.length);
+          toCreate.push({ ...payload, is_published: row.is_published !== 'false', photos: [] });
+        }
       });
 
       if (toCreate.length) await base44.entities.Building.bulkCreate(toCreate);
       if (toUpdate.length) await base44.entities.Building.bulkUpdate(toUpdate);
 
-      setImportReport({ created: toCreate.length, updated: toUpdate.length, failed: rows.length - toCreate.length - toUpdate.length });
+      setImportReport({
+        created: toCreate.length,
+        updated: toUpdate.length,
+        failed: rows.filter((row) => !row.address).length,
+      });
       load();
+    } catch (cause) {
+      setAdminError(cause?.response?.data?.error || cause?.message || t.admin.common.error);
     } finally {
       setImporting(false);
     }
@@ -128,6 +162,8 @@ export default function BuildingsAdmin() {
           <p className="mt-2 max-w-2xl text-[13px] text-[#8f9a9f]">{t.admin.buildings.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {activeTab === 'buildings' ? (
+            <>
           <button
             type="button"
             onClick={() => setImportOpen(true)}
@@ -152,9 +188,34 @@ export default function BuildingsAdmin() {
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {t.admin.buildings.add}
           </button>
+            </>
+          ) : null}
         </div>
       </div>
 
+      <div className="mt-6 flex flex-wrap border-b border-white/10" role="tablist">
+        {Object.entries(t.admin.buildings.tabs).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === value}
+            onClick={() => setActiveTab(value)}
+            className={cn(
+              'min-h-[42px] border-b-2 px-4 text-[12px] transition-colors',
+              activeTab === value
+                ? 'border-[#c8102e] text-white'
+                : 'border-transparent text-[#8f9a9f] hover:text-white'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'buildings' ? (
+        <>
+      {adminError ? <p role="alert" className="mt-4 border border-[#c8102e]/40 bg-[#c8102e]/10 p-3 text-[12px] text-white">{adminError}</p> : null}
       <div className="relative mt-6 max-w-sm">
         <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6f7a7f]" aria-hidden="true" />
         <input
@@ -166,12 +227,11 @@ export default function BuildingsAdmin() {
       </div>
 
       <div className="mt-4 overflow-x-auto border border-white/10">
-        <table className={cn('w-full text-left', !loading && filtered.length ? 'min-w-[720px]' : '')}>
+        <table className={cn('w-full text-left', !loading && filtered.length ? 'min-w-[620px]' : '')}>
           <thead className="bg-[#1f272b] text-[10.5px] uppercase tracking-[0.14em] text-[#778287]">
             <tr>
               <th className="px-4 py-3 font-medium">{t.admin.buildings.columns.address}</th>
               <th className="px-4 py-3 font-medium">{t.admin.buildings.columns.district}</th>
-              <th className="px-4 py-3 font-medium">{t.admin.buildings.columns.deal}</th>
               <th className="px-4 py-3 font-medium">{t.admin.buildings.columns.year}</th>
               <th className="px-4 py-3 font-medium">{t.admin.buildings.columns.published}</th>
             </tr>
@@ -179,7 +239,7 @@ export default function BuildingsAdmin() {
           <tbody className="divide-y divide-white/8 text-[13px]">
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-[#8f9a9f]">
+                <td colSpan={4} className="px-4 py-8 text-center text-[#8f9a9f]">
                   {t.admin.common.loading}
                 </td>
               </tr>
@@ -192,12 +252,6 @@ export default function BuildingsAdmin() {
                 >
                   <td className="px-4 py-3 text-white">{item.address}</td>
                   <td className="px-4 py-3 text-[#b0b8bc]">{item.district || '—'}</td>
-                  <td className="px-4 py-3 text-[#b0b8bc]">
-                    <span className="text-[11px] uppercase tracking-[0.1em] text-[#8f9a9f]">
-                      {dealLabel(item)}
-                    </span>
-                    <span className="ml-2 text-[12.5px] text-white">{formatPrice(item)}</span>
-                  </td>
                   <td className="px-4 py-3 text-[#8f9a9f]">{item.year_built || '—'}</td>
                   <td className="px-4 py-3">
                     <span
@@ -220,7 +274,7 @@ export default function BuildingsAdmin() {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-[#8f9a9f]">
+                <td colSpan={4} className="px-4 py-10 text-center text-[#8f9a9f]">
                   {t.admin.buildings.empty}
                 </td>
               </tr>
@@ -271,6 +325,11 @@ export default function BuildingsAdmin() {
                       house_number: '1',
                       year_built: 1970,
                       series_or_type: 'Панель',
+                      architectural_style: 'Неоклассицизм',
+                      amenities: 'Консьерж; Закрытый двор',
+                      parking_type: 'underground',
+                      has_lift: 'true',
+                      ceilings: 3.2,
                       floors: 9,
                       entrances: 4,
                       apartments_count: 144,
@@ -296,6 +355,12 @@ export default function BuildingsAdmin() {
           ) : null}
         </DialogContent>
       </Dialog>
+        </>
+      ) : activeTab === 'properties' ? (
+        <PropertyCatalogAdmin />
+      ) : (
+        <ApartmentNotesAdmin />
+      )}
     </div>
   );
 }

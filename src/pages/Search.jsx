@@ -4,10 +4,12 @@ import { LayoutGrid, Map as MapIcon, Search as SearchIcon, X } from 'lucide-reac
 import AddressSearch from '@/components/AddressSearch';
 import BuildingCard from '@/components/BuildingCard';
 import BuildingsMap from '@/components/BuildingsMap';
+import CatalogComparison from '@/components/CatalogComparison';
 import LeadForm from '@/components/LeadForm';
+import PropertyCard from '@/components/PropertyCard';
 import SectionHeading from '@/components/SectionHeading';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useBuildingList } from '@/hooks/useBuildings';
+import { useBuildingList, usePropertyList } from '@/hooks/useBuildings';
 import { useLead } from '@/components/LeadProvider';
 import { getMetroOptions, matchesMetro, matchesPropertyCategory } from '@/lib/addressFilters';
 import { applySeo } from '@/lib/seo';
@@ -16,17 +18,113 @@ import { t } from '@/lib/i18n';
 import { useLang } from '@/components/LanguageProvider';
 import { cn } from '@/lib/utils';
 
+const FIELD =
+  'h-[44px] w-full min-w-0 border-b border-border bg-transparent px-1 text-[13px] text-foreground focus:border-primary focus:outline-none';
+const RANGE = 'grid min-w-0 grid-cols-2 gap-3';
+
+function NumberFilter({ label, value, onChange, min = 0, step = 1 }) {
+  return (
+    <label className="block min-w-0">
+      <span className="eyebrow mb-2 block">{label}</span>
+      <input
+        type="number"
+        min={min}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={FIELD}
+      />
+    </label>
+  );
+}
+
 export default function Search() {
   const [params, setParams] = useSearchParams();
   const { openLead } = useLead();
-  const { buildings, loading } = useBuildingList({ limit: 200 });
   const [view, setView] = useState('list');
+  const [comparison, setComparison] = useState([]);
+  const [compareLimitHit, setCompareLimitHit] = useState(false);
   const { lang } = useLang();
 
   const q = params.get('q') || '';
   const street = params.get('street') || '';
   const metro = params.get('metro') || '';
-  const type = params.get('type') || '';
+  const requestedType = params.get('type') || '';
+  const type = ['residential', 'commercial'].includes(requestedType) ? requestedType : '';
+  const requestedCatalog = params.get('catalog');
+  const catalog =
+    requestedCatalog === 'properties' || requestedCatalog === 'buildings'
+      ? requestedCatalog
+      : 'buildings';
+  const rooms = params.get('rooms') || '';
+  const availability = params.get('availability') || '';
+  const priceMin = params.get('priceMin') || '';
+  const priceMax = params.get('priceMax') || '';
+  const areaMin = params.get('areaMin') || '';
+  const areaMax = params.get('areaMax') || '';
+  const floorMin = params.get('floorMin') || '';
+  const floorMax = params.get('floorMax') || '';
+  const yearMin = params.get('yearMin') || '';
+  const yearMax = params.get('yearMax') || '';
+  const parkingType = params.get('parkingType') || '';
+  const hasLift = params.get('hasLift') === 'true';
+  const expertVerified = params.get('expertVerified') === 'true';
+
+  const buildingFilters = useMemo(
+    () => ({
+      query: q,
+      street,
+      yearMin: yearMin || undefined,
+      yearMax: yearMax || undefined,
+      parkingType: parkingType || undefined,
+      ...(hasLift ? { hasLift: true } : {}),
+      ...(expertVerified ? { expertVerified: true } : {}),
+    }),
+    [q, street, yearMin, yearMax, parkingType, hasLift, expertVerified]
+  );
+  const propertyFilters = useMemo(
+    () => ({
+      query: q,
+      street,
+      dealType: 'sale',
+      availability: availability || undefined,
+      rooms: rooms || undefined,
+      priceMin: priceMin || undefined,
+      priceMax: priceMax || undefined,
+      areaMin: areaMin || undefined,
+      areaMax: areaMax || undefined,
+      floorMin: floorMin || undefined,
+      floorMax: floorMax || undefined,
+    }),
+    [
+      q,
+      street,
+      availability,
+      rooms,
+      priceMin,
+      priceMax,
+      areaMin,
+      areaMax,
+      floorMin,
+      floorMax,
+    ]
+  );
+
+  const { buildings, loading: buildingsLoading, error: buildingsError } = useBuildingList({
+    limit: 500,
+    filters: buildingFilters,
+  });
+  const {
+    properties,
+    loading: propertiesLoading,
+    error: propertiesError,
+  } = usePropertyList({
+    limit: 1000,
+    filters: propertyFilters,
+    enabled: catalog === 'properties',
+  });
+  const loading = catalog === 'properties' ? propertiesLoading : buildingsLoading;
+  const error = catalog === 'properties' ? propertiesError : buildingsError;
 
   useEffect(() => {
     return applySeo({ ...t.meta.search, path: '/search' });
@@ -37,20 +135,34 @@ export default function Search() {
   }, []);
 
   useEffect(() => {
+    setComparison([]);
+    setCompareLimitHit(false);
+  }, [catalog]);
+
+  useEffect(() => {
     const next = new URLSearchParams(params);
     ['district', 'deal', 'group'].forEach((key) => next.delete(key));
+    if (!['residential', 'commercial'].includes(next.get('type') || '')) next.delete('type');
     if (next.toString() !== params.toString()) {
       setParams(next, { replace: true });
     }
   }, [params, setParams]);
 
-  const streets = useMemo(
-    () => [...new Set(buildings.map((item) => item.street).filter(Boolean))].sort(),
-    [buildings]
+  const propertyBuildings = useMemo(
+    () => properties.map((property) => property.building).filter(Boolean),
+    [properties]
   );
-  const metroStations = useMemo(() => getMetroOptions(buildings), [buildings]);
+  const sourceBuildings = catalog === 'properties' ? propertyBuildings : buildings;
+  const streets = useMemo(
+    () => [...new Set(sourceBuildings.map((item) => item.street).filter(Boolean))].sort(),
+    [sourceBuildings]
+  );
+  const metroStations = useMemo(
+    () => getMetroOptions(sourceBuildings),
+    [sourceBuildings]
+  );
 
-  const filtered = useMemo(() => {
+  const filteredBuildings = useMemo(() => {
     const query = q.trim().toLowerCase();
     return buildings.filter((item) => {
       const haystack = `${item.address || ''} ${item.street || ''}`.toLowerCase();
@@ -61,6 +173,27 @@ export default function Search() {
       return true;
     });
   }, [buildings, q, street, metro, type]);
+  const filteredProperties = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return properties.filter((property) => {
+      const building = property.building || {};
+      const haystack = `${building.address || ''} ${building.street || ''}`.toLowerCase();
+      if (query && !haystack.includes(query)) return false;
+      if (street && building.street !== street) return false;
+      if (!matchesMetro(building, metro)) return false;
+      if (!matchesPropertyCategory(property, type)) return false;
+      return true;
+    });
+  }, [properties, q, street, metro, type]);
+  const mapBuildings = useMemo(() => {
+    if (catalog === 'buildings') return filteredBuildings;
+    const unique = new Map();
+    filteredProperties.forEach((property) => {
+      if (property.building?.id) unique.set(property.building.id, property.building);
+    });
+    return [...unique.values()];
+  }, [catalog, filteredBuildings, filteredProperties]);
+  const results = catalog === 'properties' ? filteredProperties : filteredBuildings;
 
   const update = (key, value) => {
     const next = new URLSearchParams(params);
@@ -69,7 +202,59 @@ export default function Search() {
     setParams(next, { replace: true });
   };
 
-  const hasFilters = Boolean(q || street || metro || type);
+  const selectCatalog = (value) => {
+    const next = new URLSearchParams(params);
+    next.set('catalog', value);
+    [
+      'rooms',
+      'availability',
+      'priceMin',
+      'priceMax',
+      'areaMin',
+      'areaMax',
+      'floorMin',
+      'floorMax',
+      'yearMin',
+      'yearMax',
+      'parkingType',
+      'hasLift',
+      'expertVerified',
+    ].forEach((key) => next.delete(key));
+    setParams(next, { replace: true });
+  };
+
+  const toggleComparison = (item) => {
+    setCompareLimitHit(false);
+    const compared = comparison.some((entry) => entry.id === item.id);
+    if (compared) {
+      setComparison((current) => current.filter((entry) => entry.id !== item.id));
+    } else if (comparison.length >= 3) {
+      setCompareLimitHit(true);
+    } else {
+      setComparison((current) => [...current, item]);
+    }
+  };
+
+  const hasFilters = Boolean(
+    q ||
+      street ||
+      metro ||
+      type ||
+      rooms ||
+      availability ||
+      priceMin ||
+      priceMax ||
+      areaMin ||
+      areaMax ||
+      floorMin ||
+      floorMax ||
+      yearMin ||
+      yearMax ||
+      parkingType ||
+      hasLift ||
+      expertVerified
+  );
+  const clearFilters = () => setParams({ catalog }, { replace: true });
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8 lg:py-16">
@@ -80,8 +265,31 @@ export default function Search() {
         subtitle={t.search.subtitle}
       />
 
-      <div className="mt-10 grid grid-cols-2 items-end gap-x-4 gap-y-5 md:grid-cols-3 lg:flex lg:flex-wrap lg:gap-4">
-        <div className="col-span-2 min-w-0 md:col-span-3 lg:col-span-1 lg:min-w-[280px] lg:flex-1">
+      <div className="mt-8 flex flex-wrap border-b border-border" role="tablist" aria-label={t.search.title}>
+        {[
+          ['buildings', t.search.catalogBuildings],
+          ['properties', t.search.catalogProperties],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={catalog === value}
+            onClick={() => selectCatalog(value)}
+            className={cn(
+              'min-h-[44px] border-b-2 px-4 text-[13px] transition-colors',
+              catalog === value
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2 lg:col-span-4">
           <AddressSearch
             buildings={buildings}
             size="sm"
@@ -91,71 +299,93 @@ export default function Search() {
           />
         </div>
 
-        <div className="min-w-0">
-          <label htmlFor="filter-type" className="eyebrow mb-2 block">
-            {t.common.type}
-          </label>
-          <select
-            id="filter-type"
-            value={type}
-            onChange={(event) => update('type', event.target.value)}
-            className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[210px]"
-          >
-            <option value="" className="bg-card text-card-foreground">
-              {t.search.propertyTypeAll}
-            </option>
+        <label className="block min-w-0">
+          <span className="eyebrow mb-2 block">{t.common.type}</span>
+          <select value={type} onChange={(event) => update('type', event.target.value)} className={FIELD}>
+            <option value="" className="bg-card text-card-foreground">{t.search.propertyTypeAll}</option>
             {Object.entries(t.search.propertyTypes).map(([value, label]) => (
-              <option key={value} value={value} className="bg-card text-card-foreground">
-                {label}
-              </option>
+              <option key={value} value={value} className="bg-card text-card-foreground">{label}</option>
             ))}
           </select>
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="filter-metro" className="eyebrow mb-2 block">
-            {t.search.metro}
-          </label>
-          <select
-            id="filter-metro"
-            value={metro}
-            onChange={(event) => update('metro', event.target.value)}
-            className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[210px]"
-          >
-            <option value="" className="bg-card text-card-foreground">
-              {t.search.metroAll}
-            </option>
+        </label>
+        <label className="block min-w-0">
+          <span className="eyebrow mb-2 block">{t.search.street}</span>
+          <select value={street} onChange={(event) => update('street', event.target.value)} className={FIELD}>
+            <option value="" className="bg-card text-card-foreground">{t.search.streetAll}</option>
+            {streets.map((value) => <option key={value} value={value} className="bg-card text-card-foreground">{value}</option>)}
+          </select>
+        </label>
+        <label className="block min-w-0">
+          <span className="eyebrow mb-2 block">{t.search.metro}</span>
+          <select value={metro} onChange={(event) => update('metro', event.target.value)} className={FIELD}>
+            <option value="" className="bg-card text-card-foreground">{t.search.metroAll}</option>
             {metroStations.map((station) => (
-              <option key={station} value={station} className="bg-card text-card-foreground">
-                {station}
-              </option>
+              <option key={station} value={station} className="bg-card text-card-foreground">{station}</option>
             ))}
           </select>
-        </div>
+        </label>
 
-        <div className="min-w-0">
-          <label htmlFor="filter-street" className="eyebrow mb-2 block">
-            {t.common.street}
-          </label>
-          <select
-            id="filter-street"
-            value={street}
-            onChange={(event) => update('street', event.target.value)}
-            className="h-[44px] w-full border-b border-border bg-transparent text-[14px] text-foreground focus:border-primary focus:outline-none lg:w-[190px]"
-          >
-            <option value="" className="bg-card text-card-foreground">
-              {t.search.streetAll}
-            </option>
-            {streets.map((value) => (
-              <option key={value} value={value} className="bg-card text-card-foreground">
-                {value}
-              </option>
-            ))}
-          </select>
-        </div>
+        <details className="sm:col-span-2 lg:col-span-4">
+          <summary className="inline-flex min-h-[40px] cursor-pointer items-center text-[12px] uppercase tracking-[0.14em] text-[#c9b28c]">
+            {t.search.advancedFilters}
+          </summary>
+          {catalog === 'properties' ? (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="block min-w-0">
+                <span className="eyebrow mb-2 block">{t.search.rooms}</span>
+                <input type="number" min="0" max="20" value={rooms} onChange={(event) => update('rooms', event.target.value)} placeholder={t.search.roomsAll} className={FIELD} />
+              </label>
+              <label className="block min-w-0">
+                <span className="eyebrow mb-2 block">{t.search.availability}</span>
+                <select value={availability} onChange={(event) => update('availability', event.target.value)} className={FIELD}>
+                  <option value="" className="bg-card text-card-foreground">{t.search.availabilityAll}</option>
+                  <option value="reserved" className="bg-card text-card-foreground">{t.search.reserved}</option>
+                </select>
+              </label>
+              <div className={RANGE}>
+                <NumberFilter label={t.search.priceMin} value={priceMin} onChange={(value) => update('priceMin', value)} />
+                <NumberFilter label={t.search.priceMax} value={priceMax} onChange={(value) => update('priceMax', value)} />
+              </div>
+              <div className={RANGE}>
+                <NumberFilter label={t.search.areaMin} value={areaMin} onChange={(value) => update('areaMin', value)} step={0.1} />
+                <NumberFilter label={t.search.areaMax} value={areaMax} onChange={(value) => update('areaMax', value)} step={0.1} />
+              </div>
+              <div className={RANGE}>
+                <NumberFilter label={t.search.floorMin} value={floorMin} onChange={(value) => update('floorMin', value)} />
+                <NumberFilter label={t.search.floorMax} value={floorMax} onChange={(value) => update('floorMax', value)} />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={RANGE}>
+                <NumberFilter label={t.search.yearMin} value={yearMin} onChange={(value) => update('yearMin', value)} />
+                <NumberFilter label={t.search.yearMax} value={yearMax} onChange={(value) => update('yearMax', value)} />
+              </div>
+              <label className="block min-w-0">
+                <span className="eyebrow mb-2 block">{t.search.parking}</span>
+                <select value={parkingType} onChange={(event) => update('parkingType', event.target.value)} className={FIELD}>
+                  <option value="" className="bg-card text-card-foreground">{t.search.parkingAll}</option>
+                  {Object.entries(t.search.parkingTypes).map(([value, label]) => value !== 'unknown' ? (
+                    <option key={value} value={value} className="bg-card text-card-foreground">{label}</option>
+                  ) : null)}
+                </select>
+              </label>
+              <div className="flex flex-col justify-end gap-3 pb-2">
+                <label className="flex min-h-[40px] items-center gap-2 text-[12px] text-foreground">
+                  <input type="checkbox" checked={hasLift} onChange={(event) => update('hasLift', event.target.checked ? 'true' : '')} />
+                  {t.search.hasLift}
+                </label>
+                <label className="flex min-h-[40px] items-center gap-2 text-[12px] text-foreground">
+                  <input type="checkbox" checked={expertVerified} onChange={(event) => update('expertVerified', event.target.checked ? 'true' : '')} />
+                  {t.search.expertVerified}
+                </label>
+              </div>
+            </div>
+          )}
+        </details>
 
-        <div className="col-span-2 flex items-center gap-2 md:col-span-1">
-          <div className="flex w-full border border-border">
+        <div className="sm:col-span-2 lg:col-span-4 flex items-center justify-between gap-4">
+          <div className="flex w-full max-w-[280px] border border-border">
             <button
               type="button"
               onClick={() => setView('list')}
@@ -181,23 +411,24 @@ export default function Search() {
               {t.search.mapView}
             </button>
           </div>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="flex items-center gap-1.5 text-[12px] text-[#c9b28c] hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.search.clear}
+            </button>
+          ) : null}
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[12px] uppercase tracking-[0.16em] text-[#778287]">
-          {t.search.found}: <span className="text-white">{filtered.length}</span>
+          {t.search.found}: <span className="text-white">{results.length}</span>
         </p>
-        {hasFilters ? (
-          <button
-            type="button"
-            onClick={() => setParams({}, { replace: true })}
-            className="flex items-center gap-1.5 text-[12px] text-[#c9b28c] hover:text-white"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.search.clear}
-          </button>
-        ) : null}
+        {compareLimitHit ? <p role="status" className="text-[12px] text-[#c9b28c]">{t.search.compareLimit}</p> : null}
       </div>
 
       <div className="mt-8">
@@ -213,16 +444,36 @@ export default function Search() {
               </div>
             ))}
           </div>
-        ) : filtered.length > 0 ? (
+        ) : error ? (
+          <p role="alert" className="border border-white/10 bg-[#263033] p-6 text-[13px] text-[#d7dcde]">
+            {error.message}
+          </p>
+        ) : results.length > 0 ? (
           view === 'list' ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((building) => (
-                <BuildingCard key={building.id} building={building} />
-              ))}
+              {catalog === 'properties'
+                ? filteredProperties.map((property) => (
+                    <PropertyCard
+                      key={property.id}
+                      property={property}
+                      compared={comparison.some((item) => item.id === property.id)}
+                      canCompare={comparison.length < 3}
+                      onCompare={toggleComparison}
+                    />
+                  ))
+                : filteredBuildings.map((building) => (
+                    <BuildingCard
+                      key={building.id}
+                      building={building}
+                      onCompare={toggleComparison}
+                      compared={comparison.some((item) => item.id === building.id)}
+                      canCompare={comparison.length < 3}
+                    />
+                  ))}
             </div>
           ) : (
             <BuildingsMap
-              buildings={filtered}
+              buildings={mapBuildings}
               onContact={(building) =>
                 openLead({
                   type: 'buyer_check',
@@ -248,7 +499,7 @@ export default function Search() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setParams({}, { replace: true })}
+                    onClick={clearFilters}
                     className="mt-4 min-h-[40px] border border-white/20 px-4 text-[12px] font-semibold text-white transition-colors hover:border-primary hover:text-primary"
                   >
                     {t.search.clear}
@@ -262,6 +513,12 @@ export default function Search() {
           </div>
         )}
       </div>
+
+      {catalog === 'properties' ? (
+        <CatalogComparison items={comparison} mode="properties" onRemove={(id) => setComparison((current) => current.filter((item) => item.id !== id))} />
+      ) : (
+        <CatalogComparison items={comparison} mode="buildings" onRemove={(id) => setComparison((current) => current.filter((item) => item.id !== id))} />
+      )}
     </div>
   );
 }

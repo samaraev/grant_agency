@@ -12,18 +12,20 @@ const FIELD =
 const EMPTY = {
   address: '',
   property_type: 'residential',
-  deal_type: 'sale',
-  price: '',
-  area: '',
   city: 'Москва',
   district: '',
   street: '',
   house_number: '',
   year_built: '',
   series_or_type: '',
+  architectural_style: '',
+  amenities: [],
+  parking_type: 'unknown',
+  has_lift: '',
   floors: '',
   entrances: '',
   apartments_count: '',
+  ceilings: '',
   description: '',
   features: [],
   photos: [],
@@ -43,6 +45,7 @@ const EMPTY = {
 export default function BuildingForm({ building, open, onOpenChange, onSaved, onDeleted }) {
   const [draft, setDraft] = useState({ ...EMPTY });
   const [featuresText, setFeaturesText] = useState('');
+  const [amenitiesText, setAmenitiesText] = useState('');
   const [videosText, setVideosText] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -52,6 +55,7 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
     if (!building) return;
     setDraft({ ...EMPTY, ...building });
     setFeaturesText((building.features || []).join('\n'));
+    setAmenitiesText((building.amenities || []).join('\n'));
     setVideosText((building.videos || []).join('\n'));
     setError('');
   }, [building]);
@@ -86,18 +90,23 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
       const payload = {
         address: draft.address.trim(),
         property_type: draft.property_type || 'residential',
-        deal_type: draft.deal_type || 'sale',
-        price: draft.price ? Number(draft.price) : null,
-        area: draft.area ? Number(draft.area) : null,
         city: draft.city,
         district: draft.district,
         street: draft.street,
         house_number: draft.house_number,
         year_built: draft.year_built ? Number(draft.year_built) : null,
         series_or_type: draft.series_or_type,
+        architectural_style: draft.architectural_style,
+        amenities: amenitiesText
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
+        parking_type: draft.parking_type || 'unknown',
+        ...(typeof draft.has_lift === 'boolean' ? { has_lift: draft.has_lift } : {}),
         floors: draft.floors ? Number(draft.floors) : null,
         entrances: draft.entrances ? Number(draft.entrances) : null,
         apartments_count: draft.apartments_count ? Number(draft.apartments_count) : null,
+        ceilings: draft.ceilings ? Number(draft.ceilings) : null,
         description: draft.description,
         features: featuresText
           .split('\n')
@@ -163,7 +172,7 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="b-property-type" className="eyebrow mb-2 block">
                 {t.common.type}
@@ -180,47 +189,6 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label htmlFor="b-deal-type" className="eyebrow mb-2 block">
-                {t.common.deal}
-              </label>
-              <select
-                id="b-deal-type"
-                value={draft.deal_type || 'sale'}
-                onChange={(event) => setDraft({ ...draft, deal_type: event.target.value })}
-                className={FIELD}
-              >
-                {Object.entries(t.deals).map(([value, label]) => (
-                  <option key={value} value={value} className="bg-[#1f272b]">
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="b-price" className="eyebrow mb-2 block">
-                {t.common.price}
-              </label>
-              <input
-                id="b-price"
-                type="number"
-                value={draft.price ?? ''}
-                onChange={(event) => setDraft({ ...draft, price: event.target.value })}
-                className={FIELD}
-              />
-            </div>
-            <div>
-              <label htmlFor="b-area" className="eyebrow mb-2 block">
-                {t.common.area}
-              </label>
-              <input
-                id="b-area"
-                type="number"
-                value={draft.area ?? ''}
-                onChange={(event) => setDraft({ ...draft, area: event.target.value })}
-                className={FIELD}
-              />
             </div>
           </div>
 
@@ -277,7 +245,9 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
               { key: 'floors', label: 'floors', type: 'number' },
               { key: 'entrances', label: 'entrances', type: 'number' },
               { key: 'apartments_count', label: 'apartments', type: 'number' },
+              { key: 'ceilings', label: 'ceilings', type: 'number' },
               { key: 'series_or_type', label: 'series', type: 'text' },
+              { key: 'architectural_style', label: 'architecturalStyle', type: 'text' },
             ].map((field) => (
               <div key={field.key}>
                 <label htmlFor={`b-${field.key}`} className="eyebrow mb-2 block">
@@ -292,6 +262,57 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
                 />
               </div>
             ))}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="b-parking-type" className="eyebrow mb-2 block">
+                {t.admin.buildings.form.parkingType}
+              </label>
+              <select
+                id="b-parking-type"
+                value={draft.parking_type || 'unknown'}
+                onChange={(event) => setDraft({ ...draft, parking_type: event.target.value })}
+                className={FIELD}
+              >
+                {Object.entries(t.admin.buildings.form.parkingTypes).map(([value, label]) => (
+                  <option key={value} value={value} className="bg-[#1f272b]">{label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="b-has-lift" className="eyebrow mb-2 block">
+                {t.admin.buildings.form.lift}
+              </label>
+              <select
+                id="b-has-lift"
+                value={draft.has_lift === true ? 'yes' : draft.has_lift === false ? 'no' : 'unknown'}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    has_lift: event.target.value === 'unknown' ? '' : event.target.value === 'yes',
+                  })
+                }
+                className={FIELD}
+              >
+                <option value="unknown" className="bg-[#1f272b]">{t.admin.buildings.form.liftUnknown}</option>
+                <option value="yes" className="bg-[#1f272b]">{t.admin.buildings.form.liftYes}</option>
+                <option value="no" className="bg-[#1f272b]">{t.admin.buildings.form.liftNo}</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="b-amenities" className="eyebrow mb-2 block">
+              {t.admin.buildings.form.amenities}
+            </label>
+            <textarea
+              id="b-amenities"
+              value={amenitiesText}
+              onChange={(event) => setAmenitiesText(event.target.value)}
+              rows={3}
+              className="w-full resize-none border border-white/10 bg-[#1f272b] p-3 text-[13px] text-white focus:border-[#c8102e] focus:outline-none"
+            />
           </div>
 
           <div>

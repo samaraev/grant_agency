@@ -6,6 +6,10 @@
       "type": "string",
       "description": "\u041f\u043e\u043b\u043d\u044b\u0439 \u0430\u0434\u0440\u0435\u0441 \u043e\u0431\u044a\u0435\u043a\u0442\u0430, \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 (\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440: \u0443\u043b. \u041f\u0440\u0435\u0447\u0438\u0441\u0442\u0435\u043d\u043a\u0430, 17)"
     },
+    "address_key": {
+      "type": "string",
+      "description": "Нормализованный служебный ключ адреса для предотвращения дублей"
+    },
     "city": {
       "type": "string",
       "default": "\u041c\u043e\u0441\u043a\u0432\u0430",
@@ -74,6 +78,31 @@
     "series_or_type": {
       "type": "string",
       "description": "\u0421\u0435\u0440\u0438\u044f \u0438\u043b\u0438 \u0442\u0438\u043f \u0434\u043e\u043c\u0430"
+    },
+    "architectural_style": {
+      "type": "string",
+      "description": "Архитектурный стиль, если подтверждён источником"
+    },
+    "amenities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Структурированные удобства дома; неизвестные значения не заполняются"
+    },
+    "parking_type": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "none",
+        "street",
+        "surface",
+        "underground",
+        "multi_level",
+        "garage"
+      ],
+      "default": "unknown",
+      "description": "Тип парковки; unknown означает, что сведения не проверены"
     },
     "floors": {
       "type": "number",
@@ -192,7 +221,7 @@
     "address"
   ],
   "rls": {
-    "read": { "data.is_published": { "$ne": false } },
+    "read": { "user_condition": { "role": "admin" } },
     "create": { "user_condition": { "role": "admin" } },
     "update": { "user_condition": { "role": "admin" } },
     "delete": { "user_condition": { "role": "admin" } }
