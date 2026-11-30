@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, MapPin, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import MapTilerEmbed from '@/components/MapTilerEmbed';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -184,44 +184,42 @@ export default function House() {
         </dl>
 
         {/* GALLERY */}
-        <div className="mt-8 grid gap-3 lg:grid-cols-[1fr_180px]">
-          <div className="relative aspect-[16/10] w-full overflow-hidden border border-white/10 bg-[#1f272b]">
-            {current ? (
-              <Image
-                src={current}
-                alt={`${building.address} — фотография дома`}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-[13px] text-[#6f7a7f]">
-                {t.house.noPhotos}
-              </div>
-            )}
-          </div>
-          {photos.length > 1 ? (
-            <div className="grid grid-cols-4 gap-3 lg:grid-cols-1">
-              {photos.map((photo, index) => (
-                <button
-                  key={photo}
-                  type="button"
-                  onClick={() => setActivePhoto(index)}
-                  className={cn(
-                    'aspect-[4/3] overflow-hidden border transition-colors lg:aspect-[4/3]',
-                    index === activePhoto ? 'border-[#c8102e]' : 'border-white/10 hover:border-white/30'
-                  )}
-                  aria-label={`${t.house.gallery} ${index + 1}`}
-                >
-                  <Image
-                    src={photo}
-                    alt={`${building.address} — фото ${index + 1}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
+        {photos.length ? (
+          <div className="mt-8 grid gap-3 lg:grid-cols-[1fr_180px]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden border border-white/10 bg-[#1f272b]">
+              {current ? (
+                <Image
+                  src={current}
+                  alt={`${building.address} — фотография дома`}
+                  className="h-full w-full object-cover"
+                />
+              ) : null}
             </div>
-          ) : null}
-        </div>
+            {photos.length > 1 ? (
+              <div className="grid grid-cols-4 gap-3 lg:grid-cols-1">
+                {photos.map((photo, index) => (
+                  <button
+                    key={photo}
+                    type="button"
+                    onClick={() => setActivePhoto(index)}
+                    className={cn(
+                      'aspect-[4/3] overflow-hidden border transition-colors lg:aspect-[4/3]',
+                      index === activePhoto ? 'border-[#c8102e]' : 'border-white/10 hover:border-white/30'
+                    )}
+                    aria-label={`${t.house.gallery} ${index + 1}`}
+                  >
+                    <Image
+                      src={photo}
+                      alt={`${building.address} — фото ${index + 1}`}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_360px] lg:gap-14">
           <div>
@@ -309,9 +307,9 @@ export default function House() {
             ) : null}
 
             {/* VIDEO */}
-            <section className="mt-10">
-              <h2 className="text-[20px] font-bold text-white">{t.house.videoTitle}</h2>
-              {building.videos?.[0] ? (
+            {building.videos?.[0] ? (
+              <section className="mt-10">
+                <h2 className="text-[20px] font-bold text-white">{t.house.videoTitle}</h2>
                 <video
                   src={building.videos[0]}
                   controls
@@ -322,13 +320,8 @@ export default function House() {
                 >
                   {t.house.videoTitle}
                 </video>
-              ) : (
-                <div className="mt-4 flex aspect-video w-full items-center justify-center gap-2 border border-white/10 bg-[#1f272b] text-[13px] text-[#6f7a7f]">
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                  {t.home.map.noVideo}
-                </div>
-              )}
-            </section>
+              </section>
+            ) : null}
 
             {/* MAP */}
             <section className="mt-10">

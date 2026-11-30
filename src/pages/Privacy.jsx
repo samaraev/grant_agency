@@ -30,9 +30,6 @@ export default function Privacy() {
         ))}
       </div>
 
-      <p className="mt-12 border-t border-white/10 pt-6 text-[12px] leading-relaxed text-[#6f7a7f]">
-        {t.privacy.placeholderNote}
-      </p>
     </div>
   );
 }

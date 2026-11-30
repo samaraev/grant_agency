@@ -89,8 +89,8 @@ export const homepageRu = {
   discovery: {
     marker: 'НАШИ ЗНАНИЯ — В КОНКРЕТНЫХ АДРЕСАХ',
     title: 'За каждым адресом — знакомый нам дом.',
-    subtitle: 'В нашем справочнике — фотографии, планировки и особенности зданий. Здесь показаны шесть домов: небольшая часть накопленных сведений о Хамовниках.',
-    searchPlaceholder: 'Поиск по шести домам',
+    subtitle: 'В справочнике — фотографии, планировки и особенности домов Хамовников. Здесь представлена часть наших сведений о районе.',
+    searchPlaceholder: 'Поиск по адресу',
     filters: {
       all: 'Все дома',
       park_kultury: 'У Парка культуры',
@@ -106,10 +106,10 @@ export const homepageRu = {
     photosSuffix: 'фото',
     study: 'Изучить дом',
     notFoundTitle: 'В этой подборке дом не найден',
-    notFoundText: 'Здесь представлены шесть адресов. Нужный дом может быть в полном справочнике агентства.',
+    notFoundText: 'Нужный адрес может быть в полном справочнике агентства.',
     reset: 'Сбросить поиск',
     note: 'Фотографии и сведения о домах — из справочника агентства. Характеристики зданий не являются результатом независимой технической экспертизы.',
-    empty: 'Подборка домов готовится. Полный справочник агентства доступен на действующем сайте.',
+    empty: 'Не нашли нужный дом? Оставьте адрес — подготовим информацию.',
     floorsUnit: 'этажей',
     ceilingsLabel: 'потолки',
     meterUnit: 'м',
@@ -119,9 +119,7 @@ export const homepageRu = {
   map: {
     marker: 'ХАМОВНИКИ НА КАРТЕ',
     title: 'Хамовники на карте.',
-    subtitle: 'Карта района и карточки домов из справочника: фотографии, видео и возможность обсудить конкретный адрес.',
-    note: 'Посмотрите видео о домах Хамовников.',
-    videoLink: 'Перейти к видео',
+    subtitle: 'Карта района и карточки домов из справочника: фотографии и возможность обсудить конкретный адрес.',
   },
   directions: {
     marker: 'НАПРАВЛЕНИЯ РАБОТЫ',
@@ -160,19 +158,6 @@ export const homepageRu = {
     ],
     widerNote: 'Наличие объектов и актуальные условия уточняются у агентства.',
     all: 'Все услуги',
-  },
-  videos: {
-    marker: 'ВЗГЛЯД НА РАЙОН',
-    title: 'Хамовники в движении.',
-    subtitle: 'Три ролика с действующей главной страницы. Файлы размещены на нашем сайте, без неподтверждённой привязки к домам.',
-    open: 'Открыть видео в новой вкладке',
-    watch: 'Смотреть',
-    note: 'Названия нейтральные: адреса и содержание роликов агентству предстоит уточнить.',
-    items: [
-      { title: 'Видеоэкскурсия 1', url: 'https://base44.app/api/apps/6af06e78e36d41720538fd27/files/mp/public/6af06e78e36d41720538fd27/252e2e1b0_tour-1.mp4' },
-      { title: 'Видеоэкскурсия 2', url: 'https://base44.app/api/apps/6af06e78e36d41720538fd27/files/mp/public/6af06e78e36d41720538fd27/5a7eacbfe_tour-3.mp4' },
-      { title: 'Видеоэкскурсия 3', url: 'https://base44.app/api/apps/6af06e78e36d41720538fd27/files/mp/public/6af06e78e36d41720538fd27/ebff345a7_tour-2.mp4' },
-    ],
   },
   contacts: {
     marker: 'ПРОДОЛЖИМ ЗНАКОМСТВО',
@@ -273,8 +258,8 @@ export const homepageEn = {
   discovery: {
     marker: 'OUR KNOWLEDGE LIVES AT SPECIFIC ADDRESSES',
     title: 'Behind every address is a building we know.',
-    subtitle: 'Our directory holds photographs, layouts and the characteristics of buildings. Six houses are shown here: a small part of what we have gathered about Khamovniki.',
-    searchPlaceholder: 'Search the six buildings',
+    subtitle: 'Our directory holds photographs, layouts and details about Khamovniki buildings. This is a selection of what we know about the area.',
+    searchPlaceholder: 'Search by address',
     filters: {
       all: 'All buildings',
       park_kultury: 'By Gorky Park',
@@ -290,10 +275,10 @@ export const homepageEn = {
     photosSuffix: 'photos',
     study: 'Study the building',
     notFoundTitle: 'No building found in this selection',
-    notFoundText: 'Six addresses are shown here. The building you need may be in the full agency directory.',
+    notFoundText: 'The building you need may be in the full agency directory.',
     reset: 'Reset search',
     note: 'Photographs and information about buildings come from the agency directory. Building characteristics are not the result of an independent technical survey.',
-    empty: 'The selection is being prepared. The full agency directory is available on the live site.',
+    empty: 'Looking for a particular building? Leave the address and we will prepare the information.',
     floorsUnit: 'floors',
     ceilingsLabel: 'ceilings',
     meterUnit: 'm',
@@ -303,9 +288,7 @@ export const homepageEn = {
   map: {
     marker: 'KHAMOVNIKI ON THE MAP',
     title: 'Khamovniki on the map.',
-    subtitle: 'A district map alongside building cards with photographs, video and the option to discuss a specific address.',
-    note: 'Watch videos about Khamovniki buildings.',
-    videoLink: 'Go to the videos',
+    subtitle: 'A district map alongside building cards with photographs and the option to discuss a specific address.',
   },
   directions: {
     marker: 'WHAT WE DO',
@@ -344,19 +327,6 @@ export const homepageEn = {
     ],
     widerNote: 'Availability of properties and current terms are confirmed with the agency.',
     all: 'All services',
-  },
-  videos: {
-    marker: 'A VIEW OF THE NEIGHBOURHOOD',
-    title: 'Khamovniki in motion.',
-    subtitle: 'Three videos from the live homepage, now hosted on our site, with no unconfirmed link to any building.',
-    open: 'Open the video',
-    watch: 'Watch',
-    note: 'The titles are neutral: the addresses and content of the videos are yet to be confirmed by the agency.',
-    items: [
-      { title: 'Video tour 1', url: 'https://base44.app/api/apps/6af06e78e36d41720538fd27/files/mp/public/6af06e78e36d41720538fd27/252e2e1b0_tour-1.mp4' },
-      { title: 'Video tour 2', url: 'https://base44.app/api/apps/6af06e78e36d41720538fd27/files/mp/public/6af06e78e36d41720538fd27/5a7eacbfe_tour-3.mp4' },
-      { title: 'Video tour 3', url: 'https://base44.app/api/apps/6af06e78e36d41720538fd27/files/mp/public/6af06e78e36d41720538fd27/ebff345a7_tour-2.mp4' },
-    ],
   },
   contacts: {
     marker: 'LET US CONTINUE',

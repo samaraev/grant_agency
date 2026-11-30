@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import MapTilerEmbed from '@/components/MapTilerEmbed';
 import { t } from '@/lib/i18n';
@@ -71,8 +71,8 @@ export default function BuildingsMap({ buildings = [], onContact, className, hei
                 {selected.series_or_type || ''}
               </p>
 
-              <div className="mt-4 border border-white/10 bg-[#1f272b]">
-                {selected.videos?.[0] ? (
+              {selected.videos?.[0] ? (
+                <div className="mt-4 border border-white/10 bg-[#1f272b]">
                   <video
                     src={selected.videos[0]}
                     controls
@@ -82,13 +82,8 @@ export default function BuildingsMap({ buildings = [], onContact, className, hei
                   >
                     {t.house.videoTitle}
                   </video>
-                ) : (
-                  <div className="flex aspect-video items-center justify-center gap-2 text-[12px] text-[#6f7a7f]">
-                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.home.map.noVideo}
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : null}
 
               <div className="mt-5 flex flex-col gap-2">
                 {onContact ? (
