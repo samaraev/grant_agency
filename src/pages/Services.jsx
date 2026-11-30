@@ -1,83 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import SectionHeading from '@/components/SectionHeading';
 import { useLead } from '@/components/LeadProvider';
-import { base44 } from '@/api/base44Client';
 import { applySeo } from '@/lib/seo';
 import { track } from '@/lib/track';
 import { t } from '@/lib/i18n';
 import { useLang } from '@/components/LanguageProvider';
-import { cn } from '@/lib/utils';
 
-const AUDIENCE_LABEL = { owner: 'forOwner', buyer: 'forBuyer', all: 'audienceAll' };
-
-function ServiceRow({ service, onCta }) {
-  const planned = service.status === 'planned';
+function ServiceCard({ service, onCta, primary }) {
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-4 border border-white/10 p-6 sm:flex-row sm:items-center sm:justify-between',
-        planned ? 'bg-[#1f272b]' : 'bg-[#263033]'
-      )}
+    <article
+      className={`flex h-full flex-col justify-between gap-6 border p-6 sm:p-8 ${
+        primary ? 'border-[#c8102e]/50 bg-[#263033] lg:p-10' : 'border-white/10 bg-[#1f272b]'
+      }`}
     >
-      <div className="max-w-2xl">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'px-2 py-1 text-[10px] uppercase tracking-[0.18em]',
-              planned ? 'bg-white/10 text-[#b0b8bc]' : 'bg-[#c8102e] text-white'
-            )}
-          >
-            {planned ? t.services.statusPlanned : t.services.statusActive}
-          </span>
-          <span className="text-[10.5px] uppercase tracking-[0.18em] text-[#778287]">
-            {t.services[AUDIENCE_LABEL[service.audience] || 'audienceAll']}
-          </span>
-        </div>
-        <h3 className="mt-3 text-[19px] font-bold text-white">{service.title}</h3>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-[#b0b8bc]">{service.short_description}</p>
-        {planned ? (
-          <p className="mt-3 text-[11.5px] text-[#778287]">{t.services.plannedNote}</p>
-        ) : null}
+      <div>
+        <h3 className={`${primary ? 'text-[22px] sm:text-[26px]' : 'text-[18px] sm:text-[20px]'} font-semibold text-white`}>
+          {service.title}
+        </h3>
+        <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-[#b0b8bc] sm:text-[15px]">
+          {service.description}
+        </p>
       </div>
-      {!planned ? (
-        <button
-          type="button"
-          onClick={onCta}
-          className="flex min-h-[44px] shrink-0 items-center gap-2 border border-white/15 px-4 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:border-[#c8102e] hover:bg-[#c8102e]"
-        >
-          {t.nav.cta}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      ) : null}
-    </div>
+      <button
+        type="button"
+        onClick={() => onCta(service.type)}
+        className="flex min-h-[44px] w-fit items-center gap-2 border border-white/20 px-4 text-[12.5px] font-semibold text-white transition-colors hover:border-[#c8102e] hover:bg-[#c8102e]"
+      >
+        {service.button}
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </article>
   );
 }
 
 export default function Services() {
   const { openLead } = useLead();
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
   const { lang } = useLang();
 
-  useEffect(() => {
-    return applySeo({ ...t.meta.services, path: '/uslugi' });
-  }, [lang]);
+  useEffect(() => applySeo({ ...t.meta.services, path: '/uslugi' }), [lang]);
 
   useEffect(() => {
     track(t.track.pageView, { page: 'services' });
-    base44.entities.Service.list({ sort: 'sort_order', limit: 50 })
-      .then((page) => setServices(page?.items || []))
-      .catch(() => setServices([]))
-      .finally(() => setLoading(false));
   }, []);
-
-  const active = services.filter((item) => item.status !== 'planned');
-  const planned = services.filter((item) => item.status === 'planned');
 
   return (
     <div>
-      <section className="border-b border-white/10">
+      <header className="border-b border-white/10">
         <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
           <div className="eyebrow">{t.services.marker}</div>
           <h1 className="mt-5 max-w-3xl text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] text-white sm:text-[44px] lg:text-[54px]">
@@ -87,60 +55,49 @@ export default function Services() {
             {t.services.subtitle}
           </p>
         </div>
-      </section>
+      </header>
 
-      <section className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-16">
-        <h2 className="text-[22px] font-bold text-white">{t.services.activeTitle}</h2>
-        <div className="mt-6 space-y-4">
-          {loading ? (
-            <div className="h-28 animate-pulse border border-white/10 bg-[#263033]" />
-          ) : active.length ? (
-            active.map((service) => (
-              <ServiceRow
-                key={service.id}
-                service={service}
-                onCta={() => openLead({ type: service.audience === 'buyer' ? 'buyer_buy' : 'owner_appraise' })}
-              />
-            ))
-          ) : (
-            <p className="text-[14px] text-[#8f9a9f]">{t.services.empty}</p>
-          )}
-        </div>
-
-        {planned.length ? (
-          <>
-            <h2 className="mt-14 text-[22px] font-bold text-white">{t.services.plannedTitle}</h2>
-            <p className="mt-2 max-w-2xl text-[13px] text-[#8f9a9f]">{t.services.plannedNote}</p>
-            <div className="mt-6 space-y-4">
-              {planned.map((service) => (
-                <ServiceRow key={service.id} service={service} onCta={() => {}} />
+      <div className="mx-auto max-w-[1240px] space-y-14 px-5 py-14 lg:space-y-20 lg:px-8 lg:py-20">
+        {t.services.sections.map((section, index) => (
+          <section key={section.title} aria-labelledby={`services-section-${index}`}>
+            <h2
+              id={`services-section-${index}`}
+              className={`border-l-2 border-[#c8102e] pl-4 font-semibold text-white ${
+                index === 0 ? 'text-[25px] sm:text-[32px]' : 'text-[22px] sm:text-[26px]'
+              }`}
+            >
+              {section.title}
+            </h2>
+            <div className={`mt-6 grid gap-4 ${index === 0 ? 'lg:grid-cols-2' : 'md:grid-cols-2'}`}>
+              {section.items.map((service) => (
+                <ServiceCard
+                  key={service.title}
+                  service={service}
+                  primary={index === 0}
+                  onCta={(type) => openLead({ type })}
+                />
               ))}
             </div>
-          </>
-        ) : null}
-      </section>
+          </section>
+        ))}
+      </div>
 
       <section className="border-t border-white/10 bg-[#1f272b]">
-        <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
-          <SectionHeading
-            marker={t.services.roadmap.marker}
-            title={t.services.roadmap.title}
-            subtitle={t.services.roadmap.subtitle}
-          />
-          <ol className="mt-10 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {t.services.roadmap.stages.map((stage) => (
-              <li key={stage.num} className="bg-[#1f272b] p-6">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[20px] text-[#c8102e]">{stage.num}</span>
-                  <span className="text-[10px] uppercase tracking-[0.16em] text-[#778287]">
-                    {stage.status}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-[16px] font-bold text-white">{stage.title}</h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#b0b8bc]">{stage.text}</p>
-              </li>
-            ))}
-          </ol>
+        <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-6 px-5 py-12 sm:flex-row sm:items-center lg:px-8 lg:py-16">
+          <div>
+            <h2 className="text-[22px] font-semibold text-white">{t.services.contactTitle}</h2>
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#b0b8bc]">
+              {t.services.contactText}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openLead({ type: 'general' })}
+            className="flex min-h-[48px] shrink-0 items-center gap-2 bg-[#c8102e] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#a80d26]"
+          >
+            {t.services.contactButton}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </section>
     </div>

@@ -48,7 +48,7 @@ const en = {
     services: {
       title: 'Services — GRANT',
       description:
-        'Appraisal and consultation on an apartment, preparation for sale, support through a purchase. Plus the services we are planning to launch.',
+        'Apartment and commercial property sales and purchases, plus property management in the owner’s interests.',
     },
     contacts: {
       title: 'Contacts — GRANT',
@@ -476,28 +476,64 @@ const en = {
   },
   services: {
     marker: 'SERVICES',
-    title: 'What we do today',
-    subtitle: 'Two categories: what works today and what we are planning to launch. Plans are not presented as finished services.',
-    activeTitle: 'Available now',
-    plannedTitle: 'Planned',
-    plannedNote: 'We will launch it once demand is confirmed. If you need it, tell us, it affects the priority.',
-    forOwner: 'For owners',
-    forBuyer: 'For buyers',
-    audienceAll: 'For owners and buyers',
-    statusActive: 'Available',
-    statusPlanned: 'Planned',
-    roadmap: {
-      marker: '01 / ROADMAP',
-      title: 'Where we are going',
-      subtitle: 'This is a development plan, not a list of ready services.',
-      stages: [
-        { num: '01', title: 'Website and product', text: 'Address search, building pages, requests. What you see now.', status: 'Now' },
-        { num: '02', title: 'First requests', text: 'Work with owners: consultations, preparation for sale, feedback on every request.', status: 'Now' },
-        { num: '03', title: 'Content and awareness', text: 'Filming buildings, district reviews, material that helps choose an address.', status: 'Coming soon' },
-        { num: '04', title: 'Further services', text: 'Renovation and property preparation, property management. Only once demand is confirmed.', status: 'Planned' },
-      ],
-    },
-    empty: 'Nothing here yet',
+    title: 'GRANT Services',
+    subtitle: 'We support transactions in resale residential and commercial real estate, and manage properties in the owner’s interests.',
+    sections: [
+      {
+        title: 'Resale residential property',
+        items: [
+          {
+            title: 'Apartment sales',
+            description: 'Market analysis, property preparation, finding a buyer and transaction support.',
+            button: 'Sell an apartment',
+            type: 'owner_sell',
+          },
+          {
+            title: 'Apartment search and purchase',
+            description: 'Individual search, property checks, negotiations and transaction support.',
+            button: 'Find an apartment',
+            type: 'buyer_buy',
+          },
+        ],
+      },
+      {
+        title: 'Commercial real estate',
+        items: [
+          {
+            title: 'Commercial property sales',
+            description: 'Market positioning, finding a buyer and arranging the transaction.',
+            button: 'Sell a property',
+            type: 'owner_sell',
+          },
+          {
+            title: 'Commercial property search and purchase',
+            description: 'Property selection for commercial needs and investment goals.',
+            button: 'Find a property',
+            type: 'buyer_buy',
+          },
+        ],
+      },
+      {
+        title: 'Property management',
+        items: [
+          {
+            title: 'Residential property management',
+            description: 'Residential property management in the owner’s interests.',
+            button: 'Discuss management',
+            type: 'general',
+          },
+          {
+            title: 'Commercial property management',
+            description: 'Commercial property management in the owner’s interests.',
+            button: 'Discuss management',
+            type: 'general',
+          },
+        ],
+      },
+    ],
+    contactTitle: 'Let’s discuss your needs',
+    contactText: 'Tell us what you are looking for and we will get in touch to discuss the next step.',
+    contactButton: 'Contact us',
   },
   contacts: {
     marker: 'CONTACTS',
