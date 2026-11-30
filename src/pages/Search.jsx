@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LayoutGrid, Map as MapIcon, Search as SearchIcon, X } from 'lucide-react';
 import AddressSearch from '@/components/AddressSearch';
-import BuildingCard from '@/components/BuildingCard';
+import ShortHouseCard from '@/components/ShortHouseCard';
 import BuildingsMap from '@/components/BuildingsMap';
 import CatalogComparison from '@/components/CatalogComparison';
 import LeadForm from '@/components/LeadForm';
@@ -40,6 +40,7 @@ function NumberFilter({ label, value, onChange, min = 0, step = 1 }) {
 
 export default function Search() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const { openLead } = useLead();
   const [view, setView] = useState('list');
   const [comparison, setComparison] = useState([]);
@@ -463,12 +464,10 @@ export default function Search() {
                     />
                   ))
                 : filteredBuildings.map((building) => (
-                    <BuildingCard
+                    <ShortHouseCard
                       key={building.id}
                       building={building}
-                      onCompare={toggleComparison}
-                      compared={comparison.some((item) => item.id === building.id)}
-                      canCompare={comparison.length < 3}
+                      onNavigate={navigate}
                     />
                   ))}
             </div>

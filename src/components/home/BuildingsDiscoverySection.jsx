@@ -1,13 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
-import FeaturedBuildingCard from '@/components/home/FeaturedBuildingCard';
+import ShortHouseCard from '@/components/ShortHouseCard';
 import { featuredBuildings } from '@/lib/khamovniki';
 import { t } from '@/lib/i18n';
 
 export default function BuildingsDiscoverySection({ buildings = [] }) {
   const d = t.homepage.discovery;
   const featured = featuredBuildings(buildings).slice(0, 3);
+  const navigate = useNavigate();
 
   return (
     <section id="homepage-buildings" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-16 lg:px-8 lg:py-20">
@@ -32,7 +33,7 @@ export default function BuildingsDiscoverySection({ buildings = [] }) {
         <>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((building) => (
-              <FeaturedBuildingCard key={building.id} building={building} />
+              <ShortHouseCard key={building.id} building={building} onNavigate={navigate} />
             ))}
           </div>
 

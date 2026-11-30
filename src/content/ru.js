@@ -108,6 +108,15 @@ const ru = {
     sqm: 'м²',
     allObjects: 'Все объекты',
   },
+  shortHouseCard: {
+    details: 'Подробнее о доме',
+    noPhoto: 'Фотография дома отсутствует',
+    ceilingHeight: 'Высота потолков',
+    meters: 'м',
+    floorConstruction: 'Тип перекрытий',
+    elevators: 'Лифты',
+    noElevators: 'Лифтов нет',
+  },
   deals: {
     sale: 'Продажа',
     rent: 'Аренда',

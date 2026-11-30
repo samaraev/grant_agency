@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
@@ -7,6 +9,7 @@ import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
+import ShortHouseCard from '@/components/ShortHouseCard';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -34,32 +37,6 @@ function hasCoordinates(building) {
   );
 }
 
-function createBuildingPopup(building, onOpen) {
-  const card = document.createElement('div');
-  card.style.minWidth = '180px';
-  card.style.color = '#1a2025';
-
-  const address = document.createElement('p');
-  address.textContent = building.address;
-  address.style.margin = '0';
-  address.style.fontSize = '14px';
-  address.style.fontWeight = '600';
-  address.style.lineHeight = '1.4';
-
-  const link = document.createElement('a');
-  link.href = `/house/${encodeURIComponent(building.id)}`;
-  link.textContent = t.homepage.map.details;
-  link.className =
-    'mt-3 inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-[12px] font-semibold text-primary-foreground shadow hover:bg-primary/90';
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    onOpen(building.id);
-  });
-
-  card.append(address, link);
-  return card;
-}
-
 export default function BuildingsMap({
   buildings = [],
   onContact,
@@ -72,6 +49,7 @@ export default function BuildingsMap({
   const mapContainer = useRef(null);
   const map = useRef(null);
   const markers = useRef(null);
+  const popupRoots = useRef(new Map());
   const mappedBuildings = useMemo(() => buildings.filter(hasCoordinates), [buildings]);
 
   useEffect(() => {
@@ -85,6 +63,8 @@ export default function BuildingsMap({
     map.current = instance;
 
     return () => {
+      popupRoots.current.forEach((root) => root.unmount());
+      popupRoots.current.clear();
       instance.remove();
       map.current = null;
       markers.current = null;
@@ -97,14 +77,35 @@ export default function BuildingsMap({
 
   useEffect(() => {
     if (!map.current || !markers.current) return;
+    popupRoots.current.forEach((root) => root.unmount());
+    popupRoots.current.clear();
     markers.current.clearLayers();
     mappedBuildings.forEach((building) => {
       const marker = L.marker([Number(building.latitude), Number(building.longitude)], { icon: markerIcon });
       if (compactPopups) {
-        marker.bindPopup(
-          createBuildingPopup(building, (id) => navigate(`/house/${id}`)),
-          { maxWidth: 240 }
-        );
+        const popupContent = document.createElement('div');
+        marker.bindPopup(popupContent, { maxWidth: 360, minWidth: 300 });
+        marker.on('popupopen', () => {
+          if (popupRoots.current.has(building.id)) return;
+          const root = createRoot(popupContent);
+          popupRoots.current.set(building.id, root);
+          flushSync(() => {
+            root.render(
+              <ShortHouseCard
+                building={building}
+                onNavigate={navigate}
+                variant="popup"
+              />
+            );
+          });
+          marker.getPopup()?.update();
+        });
+        marker.on('popupclose', () => {
+          const root = popupRoots.current.get(building.id);
+          if (!root) return;
+          root.unmount();
+          popupRoots.current.delete(building.id);
+        });
       } else {
         const tooltip = document.createElement('span');
         tooltip.textContent = building.address;

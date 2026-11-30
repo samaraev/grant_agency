@@ -106,6 +106,15 @@ const en = {
     sqm: 'm²',
     allObjects: 'All properties',
   },
+  shortHouseCard: {
+    details: 'More about the house',
+    noPhoto: 'No house photo available',
+    ceilingHeight: 'Ceiling height',
+    meters: 'm',
+    floorConstruction: 'Floor construction',
+    elevators: 'Elevators',
+    noElevators: 'No elevators',
+  },
   deals: {
     sale: 'For sale',
     rent: 'For rent',
