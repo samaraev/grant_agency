@@ -605,6 +605,11 @@ a[class~="hover:text-[#c9b28c]"]:hover {
   color: #7c313e;
 }
 
+button.site-header-cta {
+  min-height: 36px;
+  padding: 0.375rem 0.75rem;
+}
+
 .public-site [class~="border-white/10"],
 .public-site [class~="border-white/12"],
 .public-site [class~="border-white/15"],
