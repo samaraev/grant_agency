@@ -176,6 +176,7 @@ export default function Search() {
   const filteredProperties = useMemo(() => {
     const query = q.trim().toLowerCase();
     return properties.filter((property) => {
+      if (property.deal_type !== 'sale') return false;
       const building = property.building || {};
       const haystack = `${building.address || ''} ${building.street || ''}`.toLowerCase();
       if (query && !haystack.includes(query)) return false;

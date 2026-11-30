@@ -17,7 +17,6 @@ export default function CatalogComparison({ items, mode, onRemove }) {
       ? [
           [t.search.building, (item) => item.building?.address],
           [t.common.type, (item) => propertyTypeLabel(item)],
-          [t.common.deal, (item) => t.deals[item.deal_type] || t.search.unknown],
           [t.search.availability, (item) => t.search[item.availability] || t.search.unknown],
           [t.search.rooms, (item) => item.rooms],
           [t.common.price, (item) => formatPrice(item)],

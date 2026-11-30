@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { dealLabel, formatArea, formatPrice } from '@/lib/price';
+import { getPublicSaleProperties } from '@/lib/publicListings';
 import { t } from '@/lib/i18n';
 
 export default function FeaturedBuildingCard({ building }) {
   const d = t.homepage.discovery;
-  const property = building.properties?.length === 1 ? building.properties[0] : null;
+  const properties = getPublicSaleProperties(building.properties);
+  const property = properties.length === 1 ? properties[0] : null;
   const meta = [
     building.floors ? `${building.floors} ${d.floorsUnit}` : null,
     building.ceilings ? `${d.ceilingsLabel} ${building.ceilings} ${d.meterUnit}` : null,
@@ -55,9 +57,9 @@ export default function FeaturedBuildingCard({ building }) {
               </span>
             ) : null}
           </div>
-        ) : building.properties?.length ? (
+        ) : properties.length ? (
           <p className="mt-2 text-[12px] uppercase tracking-[0.12em] text-[#c9b28c]">
-            {t.search.availableProperties}: {building.properties.length}
+            {t.search.availableProperties}: {properties.length}
           </p>
         ) : (
           <p className="mt-2 text-[12px] text-[#778287]">{t.house.noProperties}</p>
