@@ -22,7 +22,7 @@ export default function LanguageSwitcher({ className }) {
             aria-label={item.name}
             lang={item.code}
             className={cn(
-              'language-switcher-option h-[27px] min-w-[28px] px-[6px] text-[11px] font-semibold tracking-[0.14em] transition-colors',
+              'language-switcher-option h-[20px] min-w-[21px] px-[3px] text-[11px] font-semibold tracking-[0.14em] transition-colors',
               active
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:text-foreground'
