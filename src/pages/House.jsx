@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLead } from '@/components/LeadProvider';
 import { useBuilding } from '@/hooks/useBuildings';
 import { dealLabel, formatArea, formatPrice, propertyTypeLabel } from '@/lib/price';
+import { getPublicSaleProperties, isPublicCopyAllowed } from '@/lib/publicListings';
 import { applySeo } from '@/lib/seo';
 import { track } from '@/lib/track';
 import { t } from '@/lib/i18n';
@@ -25,6 +26,9 @@ export default function House() {
   const { openLead } = useLead();
   const { lang } = useLang();
   const [activePhoto, setActivePhoto] = useState(0);
+  const saleProperties = getPublicSaleProperties(properties);
+  const buildingDescription = isPublicCopyAllowed(building?.description) ? building.description : '';
+  const buildingFeatures = (building?.features || []).filter(isPublicCopyAllowed);
 
   useEffect(() => {
     if (loading || error) return;
@@ -39,7 +43,7 @@ export default function House() {
     const cleanup = applySeo({
       title: `${building.address} ${t.meta.house.suffix}`,
       description:
-        building.description ||
+        buildingDescription ||
         `Дом ${building.address}: характеристики, особенности и консультация специалиста, который знает район.`,
       image: building.photos?.[0],
       path: `/house/${building.id}`,
@@ -47,7 +51,7 @@ export default function House() {
         '@context': 'https://schema.org',
         '@type': 'Place',
         name: building.address,
-        description: building.description,
+        description: buildingDescription,
         address: {
           '@type': 'PostalAddress',
           streetAddress: `${building.street || ''}, ${building.house_number || ''}`,
@@ -219,7 +223,9 @@ export default function House() {
             {/* DESCRIPTION */}
             <section>
               <div className="eyebrow">{t.house.editorialTitle}</div>
-              <p className="mt-4 text-[15px] leading-[1.75] text-[#d7dcde]">{building.description}</p>
+              {buildingDescription ? (
+                <p className="mt-4 text-[15px] leading-[1.75] text-[#d7dcde]">{buildingDescription}</p>
+              ) : null}
             </section>
 
             {/* CHARACTERISTICS */}
@@ -265,11 +271,11 @@ export default function House() {
             </section>
 
             {/* FEATURES */}
-            {building.features?.length ? (
+            {buildingFeatures.length ? (
               <section className="mt-10">
                 <h2 className="text-[20px] font-bold text-white">{t.house.featuresTitle}</h2>
                 <ul className="mt-4 grid gap-px bg-white/10">
-                  {building.features.map((feature) => (
+                  {buildingFeatures.map((feature) => (
                     <li key={feature} className="flex gap-3 bg-[#1a2025] py-4 text-[14px] leading-relaxed text-[#d7dcde]">
                       <span className="mt-2 h-[5px] w-[5px] shrink-0 bg-[#c8102e]" aria-hidden="true" />
                       {feature}
@@ -282,9 +288,9 @@ export default function House() {
             {/* AVAILABLE PROPERTIES */}
             <section className="mt-10">
               <h2 className="text-[20px] font-bold text-white">{t.house.propertiesTitle}</h2>
-              {properties.length ? (
+              {saleProperties.length ? (
                 <div className="mt-4 space-y-4">
-                  {properties.map((property) => (
+                  {saleProperties.map((property) => (
                     <article
                       key={property.id}
                       id={`property-${property.id}`}
@@ -335,12 +341,12 @@ export default function House() {
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
-                      {property.description ? (
+                      {isPublicCopyAllowed(property.description) ? (
                         <p className="mt-4 text-[13.5px] leading-relaxed text-[#b0b8bc]">{property.description}</p>
                       ) : null}
-                      {property.features?.length ? (
+                      {property.features?.filter(isPublicCopyAllowed).length ? (
                         <ul className="mt-4 flex flex-wrap gap-2">
-                          {property.features.map((feature) => (
+                          {property.features.filter(isPublicCopyAllowed).map((feature) => (
                             <li key={feature} className="border border-white/10 px-2.5 py-1 text-[11px] text-[#d7dcde]">
                               {feature}
                             </li>

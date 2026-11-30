@@ -347,7 +347,7 @@ const en = {
     editorialTitle: 'About the house',
     layoutTitle: 'Apartments and layouts',
     propertiesTitle: 'Published apartments',
-    noProperties: 'There are no published apartments in this building right now.',
+    noProperties: 'There are no apartments currently shown for this building.',
     loadErrorTitle: 'Building information could not be loaded',
     propertyEnquire: 'Enquire about this property',
     layoutType: 'Layout type',
@@ -443,7 +443,7 @@ const en = {
       items: [
         'We do not provide an automated valuation: a price without the building, the structure and the sales history is meaningless.',
         'We do not promise a selling timeline, a number of viewings or a price level.',
-        'We do not handle new builds; renting is not our main product.',
+        'We work with existing buildings on the secondary market.',
         'We do not publish the address or photographs without the owner’s consent and never pass data to third parties.',
       ],
     },

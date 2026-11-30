@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, GitCompareArrows } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { t } from '@/lib/i18n';
+import { getPublicSaleProperties, isPublicCopyAllowed } from '@/lib/publicListings';
 import { cn } from '@/lib/utils';
 
 export default function BuildingCard({
@@ -11,6 +12,8 @@ export default function BuildingCard({
   canCompare = true,
   onCompare,
 }) {
+  const properties = getPublicSaleProperties(building.properties);
+  const feature = building.features?.find(isPublicCopyAllowed);
   const verifiedType = building.expert_verified === true
     ? t.propertyTypes[building.property_type]
     : '';
@@ -32,9 +35,9 @@ export default function BuildingCard({
             {building.district}
           </span>
         ) : null}
-        {building.properties?.length ? (
+        {properties.length ? (
           <span className="absolute right-0 top-0 border-b border-l border-white/15 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-white">
-            {building.properties.length} {t.search.propertyCount}
+            {properties.length} {t.search.propertyCount}
           </span>
         ) : null}
       </Link>
@@ -65,13 +68,13 @@ export default function BuildingCard({
           </p>
         ) : null}
         <p className="mt-2 text-[12px] text-[#8f9a9f]">
-          {building.properties?.length
-            ? `${t.search.availableProperties}: ${building.properties.length}`
+          {properties.length
+            ? `${t.search.availableProperties}: ${properties.length}`
             : t.house.noProperties}
         </p>
-        {building.features?.[0] ? (
+        {feature ? (
           <p className="mt-4 line-clamp-2 text-[13px] leading-relaxed text-[#b0b8bc]">
-            {building.features[0]}
+            {feature}
           </p>
         ) : null}
         <Link

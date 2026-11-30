@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, GitCompareArrows } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { dealLabel, formatArea, formatPrice, propertyTypeLabel } from '@/lib/price';
+import { isPublicCopyAllowed } from '@/lib/publicListings';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export default function PropertyCard({ property, compared, canCompare, onCompare }) {
   const building = property.building || {};
   const photo = property.photos?.[0] || building.photos?.[0];
+  const description = isPublicCopyAllowed(property.description) ? property.description : '';
 
   return (
     <article className="group flex flex-col border border-white/10 bg-[#263033] transition-colors hover:border-[#c8102e]/60">
@@ -51,9 +53,9 @@ export default function PropertyCard({ property, compared, canCompare, onCompare
             </span>
           ) : null}
         </div>
-        {property.description ? (
+        {description ? (
           <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#b0b8bc]">
-            {property.description}
+            {description}
           </p>
         ) : null}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
