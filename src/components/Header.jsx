@@ -92,7 +92,7 @@ export default function Header({ settings, onCta }) {
           <button
             type="button"
             onClick={handleCta}
-            className="hidden min-h-[44px] items-center bg-primary px-5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover xl:flex"
+            className="site-header-cta hidden min-h-[44px] items-center bg-primary px-5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover xl:flex"
           >
             {t.nav.cta}
           </button>
