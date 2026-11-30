@@ -114,11 +114,12 @@ export default async function (req) {
     // Если адрес совпал с домом в базе — сохраняем связь.
     let building = null;
     if (body.building_id) {
-      building = await base44.entities.Building.get(body.building_id).catch(() => null);
+      building = await base44.asServiceRole.entities.Building.get(body.building_id).catch(() => null);
     } else if (addressText) {
-      const page = await base44.entities.Building.filter({ address: addressText }, { limit: 1 }).catch(
-        () => null
-      );
+      const page = await base44.asServiceRole.entities.Building.filter(
+        { address: addressText },
+        { limit: 1 }
+      ).catch(() => null);
       building = page?.items?.[0] || null;
     }
 

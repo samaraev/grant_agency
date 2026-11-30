@@ -29,7 +29,7 @@ export default function LeadForm({
   defaultAddress = '',
   buildingId = null,
   cluster = null,
-  onSuccess,
+  onSuccess = () => {},
 }) {
   const { buildings } = useBuildingList({ limit: 200 });
   const [type, setType] = useState(TYPES.includes(defaultType) ? defaultType : 'general');

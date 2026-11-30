@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, GitCompareArrows } from 'lucide-react';
 import { Image } from '@/components/ui/image';
-import { dealLabel, formatArea, formatPrice } from '@/lib/price';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
-export default function BuildingCard({ building, showFlags = false }) {
+export default function BuildingCard({
+  building,
+  showFlags = false,
+  compared = false,
+  canCompare = true,
+  onCompare,
+}) {
   const verifiedType = building.expert_verified === true
     ? t.propertyTypes[building.property_type]
     : '';
-
   return (
     <article className="group flex flex-col border border-white/10 bg-[#263033] transition-colors hover:border-[#c8102e]/60">
       <Link to={`/house/${building.id}`} className="relative block overflow-hidden">
@@ -27,9 +32,9 @@ export default function BuildingCard({ building, showFlags = false }) {
             {building.district}
           </span>
         ) : null}
-        {building.deal_type !== 'rent' ? (
+        {building.properties?.length ? (
           <span className="absolute right-0 top-0 border-b border-l border-white/15 bg-[#1a2025]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-white">
-            {dealLabel(building)}
+            {building.properties.length} {t.search.propertyCount}
           </span>
         ) : null}
       </Link>
@@ -52,16 +57,6 @@ export default function BuildingCard({ building, showFlags = false }) {
             ) : null}
           </div>
         ) : null}
-        {building.deal_type !== 'rent' ? (
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[15px] font-semibold text-[#c9b28c]">{formatPrice(building)}</span>
-            {building.area ? (
-              <span className="text-[11.5px] uppercase tracking-[0.12em] text-[#778287]">
-                {formatArea(building)}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
         {verifiedType || building.series_or_type ? (
           <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#778287]">
             {verifiedType}
@@ -69,6 +64,11 @@ export default function BuildingCard({ building, showFlags = false }) {
             {building.series_or_type || ''}
           </p>
         ) : null}
+        <p className="mt-2 text-[12px] text-[#8f9a9f]">
+          {building.properties?.length
+            ? `${t.search.availableProperties}: ${building.properties.length}`
+            : t.house.noProperties}
+        </p>
         {building.features?.[0] ? (
           <p className="mt-4 line-clamp-2 text-[13px] leading-relaxed text-[#b0b8bc]">
             {building.features[0]}
@@ -81,6 +81,21 @@ export default function BuildingCard({ building, showFlags = false }) {
           {t.common.watchHouse}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
+        {onCompare ? (
+          <button
+            type="button"
+            onClick={() => onCompare(building)}
+            disabled={!compared && !canCompare}
+            aria-pressed={compared}
+            className={cn(
+              'mt-3 flex min-h-[36px] items-center gap-1.5 border border-white/15 px-3 text-[11px] text-white transition-colors hover:border-[#c9b28c] disabled:cursor-not-allowed disabled:opacity-40',
+              compared && 'border-[#c9b28c] text-[#c9b28c]'
+            )}
+          >
+            {compared ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />}
+            {compared ? t.common.remove : t.common.compare}
+          </button>
+        ) : null}
       </div>
     </article>
   );

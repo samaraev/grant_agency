@@ -1,0 +1,112 @@
+{
+  "name": "Property",
+  "type": "object",
+  "properties": {
+    "building_id": {
+      "type": "string",
+      "description": "Идентификатор канонической записи Building"
+    },
+    "property_type": {
+      "type": "string",
+      "enum": [
+        "residential",
+        "apartment",
+        "penthouse",
+        "office",
+        "corporate_housing",
+        "dacha",
+        "estate"
+      ],
+      "description": "Тип отдельного объекта недвижимости"
+    },
+    "deal_type": {
+      "type": "string",
+      "enum": [
+        "sale",
+        "rent"
+      ],
+      "description": "Формат предложения"
+    },
+    "rooms": {
+      "type": "number",
+      "description": "Количество комнат, только если подтверждено"
+    },
+    "price": {
+      "type": "number",
+      "description": "Цена в рублях; для аренды — за месяц"
+    },
+    "area": {
+      "type": "number",
+      "description": "Площадь объекта в квадратных метрах"
+    },
+    "floor": {
+      "type": "number",
+      "description": "Этаж объекта"
+    },
+    "availability": {
+      "type": "string",
+      "enum": [
+        "available",
+        "reserved",
+        "sold",
+        "leased",
+        "off_market",
+        "unknown"
+      ],
+      "default": "unknown",
+      "description": "Подтверждённый статус доступности; unknown не означает доступность"
+    },
+    "publication_authorized": {
+      "type": "boolean",
+      "default": false,
+      "description": "Подтверждено разрешение собственника на публикацию сведений и фотографий"
+    },
+    "description": {
+      "type": "string",
+      "description": "Публичное описание без персональных и внутренних данных"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Публичные характеристики отдельного объекта"
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Фотографии объекта, разрешённые к публикации"
+    },
+    "expert_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Проверены ли сведения об объекте экспертом"
+    },
+    "verified_at": {
+      "type": "string",
+      "description": "Дата последней проверки"
+    },
+    "is_published": {
+      "type": "boolean",
+      "default": false,
+      "description": "Разрешена ли публикация этого объекта"
+    },
+    "updated_at": {
+      "type": "string",
+      "description": "Дата последнего обновления"
+    }
+  },
+  "required": [
+    "building_id",
+    "property_type",
+    "deal_type"
+  ],
+  "rls": {
+    "read": { "user_condition": { "role": "admin" } },
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
