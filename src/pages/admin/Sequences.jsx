@@ -157,7 +157,9 @@ export default function Sequences() {
               <th className="px-3 py-3 font-medium">{c.columns.template}</th>
               <th className="px-3 py-3 font-medium">{c.columns.auto}</th>
               <th className="px-3 py-3 font-medium">{c.columns.delay}</th>
-              <th className="px-3 py-3 font-medium">{c.columns.active}</th>
+              <th className="sticky right-0 z-20 min-w-[78px] whitespace-nowrap border-l border-white/10 bg-[#263033] px-3 py-3 text-center font-medium">
+                {c.columns.active}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -199,12 +201,14 @@ export default function Sequences() {
                       className={FIELD}
                     />
                   </td>
-                  <td className="px-3 py-3">
-                    <Switch
-                      on={row.is_active !== false}
-                      disabled={savingId === row.id}
-                      onClick={() => patch(row, { is_active: row.is_active === false })}
-                    />
+                  <td className="sticky right-0 z-10 min-w-[78px] border-l border-white/10 bg-[#263033] px-3 py-3">
+                    <div className="flex justify-center">
+                      <Switch
+                        on={row.is_active !== false}
+                        disabled={savingId === row.id}
+                        onClick={() => patch(row, { is_active: row.is_active === false })}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))
