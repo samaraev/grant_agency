@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { t } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import { SEQUENCE_CHANNELS, SEQUENCE_KEYS } from '@/lib/sequences';
+import { Switch as UiSwitch } from '@/components/ui/switch';
 import TemplatesSection from '@/components/admin/sequences/TemplatesSection';
 
 const FIELD =
@@ -14,25 +14,15 @@ const order = (row) => {
   return (byKey < 0 ? 99 : byKey) * 10 + (byChannel < 0 ? 9 : byChannel);
 };
 
-function Switch({ on, onClick, disabled }) {
+function Switch({ on, onClick, disabled, label }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <UiSwitch
+      checked={on}
+      onCheckedChange={onClick}
       disabled={disabled}
-      aria-pressed={on}
-      className={cn(
-        'h-[26px] w-[46px] border transition-colors disabled:opacity-40',
-        on ? 'border-[#c8102e] bg-[#c8102e]' : 'border-white/15 bg-[#1f272b]'
-      )}
-    >
-      <span
-        className={cn(
-          'block h-[20px] w-[20px] bg-white transition-transform',
-          on ? 'translate-x-[22px]' : 'translate-x-[2px]'
-        )}
-      />
-    </button>
+      aria-label={label}
+      className="shrink-0 border border-white/15 data-[state=checked]:border-[#c8102e] data-[state=checked]:bg-[#c8102e] data-[state=unchecked]:bg-[#1f272b]"
+    />
   );
 }
 
@@ -152,7 +142,7 @@ export default function Sequences() {
         <table className="w-full min-w-[720px] text-left">
           <thead>
             <tr className="border-b border-white/10 text-[10.5px] uppercase tracking-[0.14em] text-[#778287]">
-              <th className="w-[78px] min-w-[78px] px-3 py-3 text-center font-medium">{c.columns.active}</th>
+              <th className="w-[96px] min-w-[96px] px-3 py-3 text-center font-medium">{c.columns.active}</th>
               <th className="px-4 py-3 font-medium">{c.columns.key}</th>
               <th className="px-3 py-3 font-medium">{c.columns.channel}</th>
               <th className="px-3 py-3 font-medium">{c.columns.template}</th>
@@ -170,11 +160,12 @@ export default function Sequences() {
             ) : rows.length ? (
               rows.map((row) => (
                 <tr key={row.id} className="border-b border-white/8 last:border-b-0">
-                  <td className="w-[78px] min-w-[78px] px-3 py-3">
+                  <td className="w-[96px] min-w-[96px] px-3 py-3">
                     <div className="flex justify-center">
                       <Switch
                         on={row.is_active !== false}
                         disabled={savingId === row.id}
+                        label={`${c.columns.active}: ${c.keys[row.key] || row.key}`}
                         onClick={() => patch(row, { is_active: row.is_active === false })}
                       />
                     </div>
@@ -190,6 +181,7 @@ export default function Sequences() {
                     <Switch
                       on={row.auto_send === true}
                       disabled={savingId === row.id}
+                      label={`${c.columns.auto}: ${c.keys[row.key] || row.key}`}
                       onClick={() => patch(row, { auto_send: !(row.auto_send === true) })}
                     />
                   </td>
