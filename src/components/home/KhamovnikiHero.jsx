@@ -103,10 +103,6 @@ export default function KhamovnikiHero({ buildings = [], settings, cover }) {
                 </div>
               ) : null}
             </div>
-            <div className="mt-3 flex items-baseline gap-4 border border-white/10 px-4 py-3">
-              <span className="font-heading text-[24px] leading-none text-[#c9b28c]">{c.since}</span>
-              <span className="text-[12px] leading-relaxed text-[#8f9a9f]">{c.sinceText}</span>
-            </div>
           </div>
         </div>
       </div>
