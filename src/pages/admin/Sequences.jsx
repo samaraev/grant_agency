@@ -152,14 +152,12 @@ export default function Sequences() {
         <table className="w-full min-w-[720px] text-left">
           <thead>
             <tr className="border-b border-white/10 text-[10.5px] uppercase tracking-[0.14em] text-[#778287]">
+              <th className="w-[78px] min-w-[78px] px-3 py-3 text-center font-medium">{c.columns.active}</th>
               <th className="px-4 py-3 font-medium">{c.columns.key}</th>
               <th className="px-3 py-3 font-medium">{c.columns.channel}</th>
               <th className="px-3 py-3 font-medium">{c.columns.template}</th>
               <th className="px-3 py-3 font-medium">{c.columns.auto}</th>
               <th className="px-3 py-3 font-medium">{c.columns.delay}</th>
-              <th className="sticky right-0 z-20 min-w-[78px] whitespace-nowrap border-l border-white/10 bg-[#263033] px-3 py-3 text-center font-medium">
-                {c.columns.active}
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -172,7 +170,18 @@ export default function Sequences() {
             ) : rows.length ? (
               rows.map((row) => (
                 <tr key={row.id} className="border-b border-white/8 last:border-b-0">
-                  <td className="px-4 py-3 text-[13px] text-white">{c.keys[row.key] || row.key}</td>
+                  <td className="w-[78px] min-w-[78px] px-3 py-3">
+                    <div className="flex justify-center">
+                      <Switch
+                        on={row.is_active !== false}
+                        disabled={savingId === row.id}
+                        onClick={() => patch(row, { is_active: row.is_active === false })}
+                      />
+                    </div>
+                  </td>
+                  <td className="w-[170px] min-w-[170px] max-w-[170px] break-words px-4 py-3 text-[13px] text-white">
+                    {c.keys[row.key] || row.key}
+                  </td>
                   <td className="px-3 py-3 text-[12.5px] text-[#c9b28c]">{c.channels[row.channel] || row.channel}</td>
                   <td className="px-3 py-3 text-[12.5px] text-[#d7dcde]">
                     {row.template_key || <span className="text-[#ff8a96]">{c.noTemplate}</span>}
@@ -200,15 +209,6 @@ export default function Sequences() {
                       aria-label={`${c.columns.delay} ${c.keys[row.key] || row.key}`}
                       className={FIELD}
                     />
-                  </td>
-                  <td className="sticky right-0 z-10 min-w-[78px] border-l border-white/10 bg-[#263033] px-3 py-3">
-                    <div className="flex justify-center">
-                      <Switch
-                        on={row.is_active !== false}
-                        disabled={savingId === row.id}
-                        onClick={() => patch(row, { is_active: row.is_active === false })}
-                      />
-                    </div>
                   </td>
                 </tr>
               ))
