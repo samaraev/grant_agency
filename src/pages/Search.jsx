@@ -196,10 +196,7 @@ export default function Search() {
     return [...unique.values()];
   }, [catalog, filteredBuildings, filteredProperties]);
   const results = catalog === 'properties' ? filteredProperties : filteredBuildings;
-  const cardGridClass =
-    catalog === 'properties'
-      ? 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
-      : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+  const cardGridClass = 'grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3';
 
   const update = (key, value) => {
     const next = new URLSearchParams(params);
@@ -472,7 +469,6 @@ export default function Search() {
                       key={building.id}
                       building={building}
                       onNavigate={navigate}
-                      showExtendedDetails
                     />
                   ))}
             </div>
