@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils';
 function textValue(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
   const text = value.trim();
-  return ['—', '-', 'unknown', 'неизвестно', 'не указано'].includes(text.toLowerCase())
+  return ['—', '-', 'n/a', 'unknown', 'not available', 'нет данных', 'неизвестно', 'не указано']
+    .includes(text.toLowerCase())
     ? null
     : text;
 }
@@ -58,7 +59,6 @@ export default function ShortHouseCard({
   building,
   onNavigate,
   variant = 'grid',
-  showExtendedDetails = false,
 }) {
   const cardCopy = t.shortHouseCard;
   const photo = Array.isArray(building.photos)
@@ -67,52 +67,63 @@ export default function ShortHouseCard({
   const metro = textValue(building.metro);
   const year = positiveNumber(building.year_built);
   const floors = positiveNumber(building.floors);
-  const entrances = positiveNumber(building.entrances);
-  const apartments = positiveNumber(building.apartments_count);
   const ceilings = positiveNumber(building.ceilings);
   const explicitConstruction =
-    textValue(building.floor_construction) || textValue(building.slab_type);
-  const seriesOrType = textValue(building.series_or_type);
+    textValue(building.floor_construction) ||
+    textValue(building.floor_type) ||
+    textValue(building.slab_type);
   const elevatorCount = nonNegativeNumber(building.elevator_count);
   const elevatorType = textValue(building.elevator_type);
+  const elevatorEntries = Array.isArray(building.elevators)
+    ? building.elevators.filter((item) => item && typeof item === 'object')
+    : [];
+  const structuredElevators = elevatorEntries
+    .map((elevator) => {
+      const count = nonNegativeNumber(elevator.count ?? elevator.elevator_count);
+      const type = textValue(elevator.type ?? elevator.elevator_type);
+      return {
+        count,
+        type,
+        value: count > 0 && type ? `${type}: ${count}` : type || (count > 0 ? String(count) : null),
+        conflict: count === 0 && Boolean(type),
+      };
+    });
+  const structuredElevatorDetails = [
+    ...new Set(structuredElevators.map(({ value }) => value).filter(Boolean)),
+  ];
   const elevatorConflict =
-    (building.has_lift === false && (elevatorCount > 0 || elevatorType)) ||
-    (elevatorCount === 0 && elevatorType) ||
+    structuredElevators.some(({ conflict }) => conflict) ||
+    (building.has_lift === false &&
+      (elevatorCount > 0 || elevatorType || structuredElevatorDetails.length > 0)) ||
+    (elevatorCount === 0 && (elevatorType || structuredElevatorDetails.length > 0)) ||
     (building.has_lift === true && elevatorCount === 0);
   const elevatorDetails = elevatorConflict
     ? null
-    : [
-        elevatorCount > 0 ? String(elevatorCount) : null,
-        elevatorType,
-      ]
-        .filter(Boolean)
-        .join(' · ');
+    : structuredElevatorDetails.length > 0
+      ? structuredElevatorDetails.join('; ')
+      : [
+          elevatorCount > 0 ? String(elevatorCount) : null,
+          elevatorType,
+        ]
+          .filter(Boolean)
+          .join(' · ');
   const hasConfirmedNoElevators =
     !elevatorConflict &&
     (building.has_lift === false || (elevatorCount === 0 && building.has_lift !== true));
   const facts = [
     year ? { label: t.common.year, value: String(year) } : null,
+    floors ? { label: t.common.floors, value: String(floors) } : null,
     ceilings
       ? { label: cardCopy.ceilingHeight, value: `${ceilings} ${cardCopy.meters}` }
       : null,
-    metro ? { label: t.search.metro, value: metro } : null,
-    floors ? { label: t.common.floors, value: String(floors) } : null,
     explicitConstruction
       ? { label: cardCopy.floorConstruction, value: explicitConstruction }
-      : seriesOrType
-        ? { label: t.common.series, value: seriesOrType }
-        : null,
+      : null,
     hasConfirmedNoElevators
       ? { label: cardCopy.noElevators, value: null }
       : elevatorDetails
         ? { label: cardCopy.elevators, value: elevatorDetails }
         : null,
-    showExtendedDetails && entrances
-      ? { label: t.common.entrances, value: String(entrances) }
-      : null,
-    showExtendedDetails && apartments
-      ? { label: t.common.apartments, value: String(apartments) }
-      : null,
   ].filter(Boolean);
   const detailsPath = `/house/${building.id}`;
 
@@ -130,6 +141,11 @@ export default function ShortHouseCard({
         )}
       >
         <HousePhoto building={building} src={photo} />
+        {metro ? (
+          <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] break-words bg-[#1a2025]/90 px-3 py-1.5 text-[13px] font-medium leading-snug text-white">
+            {metro}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
