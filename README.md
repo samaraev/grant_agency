@@ -227,7 +227,7 @@ Loads up to 300 leads, the first `AdminSettings` record and up to 200 open tasks
 | `/admin/reports` | Weekly / monthly reports: period metrics computed automatically, six narrative blocks, save, print / PDF, e-mail the report, send the digest now, history of saved reports |
 | `/admin/tasks` | Today and overdue, "my tasks", filters by assignee / status / priority / overdue, bulk complete or cancel, lead-scoped view (`?lead_id=`), create / edit (`TaskDialog`), manual "send reminders" |
 | `/admin/sequences` | Per sequence and channel: auto-send toggle, delay in hours, template, active switch; 7-day send summary; "send queued" flush; plus a **Message templates** section (create, edit, delete) showing each template's channel, text and the sequences that use it |
-| `/admin/buildings` | Create / edit / delete (`BuildingForm`), photo upload, coordinate picker on the map, publish / priority / expert flags, homepage placement (`BuildingPlacementFields`), CSV export and import |
+| `/admin/buildings` | Create / edit / delete (`BuildingForm`), house/property photo upload and editing, coordinate picker on the map, publish / priority / expert flags, homepage placement (`BuildingPlacementFields`), CSV export and import |
 | `/admin/services` | CRUD for `Service`: title, short description, audience, status (`active` / `planned`), order |
 | `/admin/team` | CRUD for `TeamMember`: name, role, local bio, photo, `is_public` |
 | `/admin/analytics` | Last 30 days over the 800 newest events, 500 newest leads and 200 buildings: top searches, unmatched searches, most viewed buildings, qualified conversations by source and landing page, funnel conversion, owners vs buyers, cluster split, rejection reasons, form start → submit drop-off, plus a by-agent table (7 / 30 / 90 days: requests, qualified, meetings held, contracts, deals, deal sum, commission) |
@@ -239,6 +239,7 @@ Loads up to 300 leads, the first `AdminSettings` record and up to 200 open tasks
 ### 6.3 Uploads in the admin
 
 - Building photos and team photos use `UploadPublicFile` — **stored publicly (anyone with the link can open them)**, because they are displayed on the public site.
+- Building, property, and team photos can be edited in the admin with brightness, contrast, hue, saturation, exposure, warmth, crop (4:3, 3:2, or free-form), and rotation/straightening controls; flips, blur, filters, annotation, watermark, and arbitrary resizing remain disabled. Images selected for private client documents can also be edited before upload and remain in private storage. Saving uploads the edited image and replaces its URL in the corresponding public-photo draft.
 - Client documents use `UploadPrivateFile` — **stored privately**, opened only through a short-lived signed URL issued by `getDocumentUrl`.
 
 ### 6.4 Buildings CSV

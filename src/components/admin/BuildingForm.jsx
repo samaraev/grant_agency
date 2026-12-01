@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Upload, X, Trash2 } from 'lucide-react';
+import { Pencil, Upload, X, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Image } from '@/components/ui/image';
 import { base44 } from '@/api/base44Client';
 import BuildingPlacementFields from '@/components/admin/BuildingPlacementFields';
+import AdminPhotoEditorDialog from '@/components/admin/AdminPhotoEditorDialog';
 import { t } from '@/lib/i18n';
+import { uploadEditedPhoto } from '@/lib/uploadEditedPhoto';
 
 const FIELD =
   'h-[38px] w-full border border-white/10 bg-[#1f272b] px-3 text-[13px] text-white focus:border-[#c8102e] focus:outline-none';
@@ -50,6 +52,8 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [photoBeingEdited, setPhotoBeingEdited] = useState(null);
+  const [photoEditorError, setPhotoEditorError] = useState('');
 
   useEffect(() => {
     if (!building) return;
@@ -75,6 +79,30 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
         uploaded.push(file_url);
       }
       setDraft((current) => ({ ...current, photos: [...(current.photos || []), ...uploaded] }));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const saveEditedPhoto = async (editedImage) => {
+    if (!photoBeingEdited) {
+      setPhotoEditorError(t.admin.common.photoEditError);
+      return;
+    }
+
+    setUploading(true);
+    setPhotoEditorError('');
+    try {
+      const fileUrl = await uploadEditedPhoto(editedImage);
+      setDraft((current) => ({
+        ...current,
+        photos: (current.photos || []).map((photo, index) =>
+          index === photoBeingEdited.index ? fileUrl : photo,
+        ),
+      }));
+      setPhotoBeingEdited(null);
+    } catch {
+      setPhotoEditorError(t.admin.common.photoEditError);
     } finally {
       setUploading(false);
     }
@@ -153,8 +181,18 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] max-w-[760px] overflow-y-auto border-white/10 bg-[#263033]">
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setPhotoBeingEdited(null);
+            setPhotoEditorError('');
+          }
+          onOpenChange?.(isOpen);
+        }}
+      >
+        <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] max-w-[760px] overflow-y-auto border-white/10 bg-[#263033]">
         <DialogTitle className="text-[18px] font-bold text-white">
           {draft.id ? t.admin.buildings.form.editTitle : t.admin.buildings.form.createTitle}
         </DialogTitle>
@@ -344,22 +382,35 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
           <div>
             <div className="eyebrow mb-2">{t.admin.buildings.form.photos}</div>
             <div className="flex flex-wrap gap-2">
-              {(draft.photos || []).map((photo) => (
-                <div key={photo} className="relative h-20 w-24 overflow-hidden border border-white/10">
+              {(draft.photos || []).map((photo, index) => (
+                <div key={`${photo}-${index}`} className="relative h-28 w-36 overflow-hidden border border-white/10">
                   <Image src={photo} alt="" className="h-full w-full object-cover" />
                   <button
                     type="button"
-                    onClick={() =>
-                      setDraft({ ...draft, photos: draft.photos.filter((item) => item !== photo) })
-                    }
+                    onClick={() => setDraft((current) => ({
+                      ...current,
+                      photos: (current.photos || []).filter((_, currentIndex) => currentIndex !== index),
+                    }))}
                     aria-label={t.admin.common.delete}
                     className="absolute right-0 top-0 flex h-6 w-6 items-center justify-center bg-[#1a2025]/85 text-white"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoEditorError('');
+                      setPhotoBeingEdited({ index, source: photo });
+                    }}
+                    aria-label={t.admin.common.editPhoto}
+                    className="absolute bottom-1 left-1 flex min-h-8 items-center gap-1 bg-[#1a2025]/90 px-2 text-[11px] font-medium text-white hover:bg-[#c8102e] focus:outline-none focus:ring-2 focus:ring-white"
+                  >
+                    <Pencil className="h-3 w-3" aria-hidden="true" />
+                    {t.admin.common.editPhotoButton}
+                  </button>
                 </div>
               ))}
-              <label className="flex h-20 w-24 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-white/20 text-[10.5px] text-[#8f9a9f]">
+              <label className="flex h-28 w-36 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-white/20 text-[10.5px] text-[#8f9a9f]">
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 {uploading ? t.admin.buildings.form.uploading : t.admin.buildings.form.upload}
                 <input
@@ -432,7 +483,7 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
             <button
               type="button"
               onClick={save}
-              disabled={saving}
+              disabled={saving || uploading}
               className="min-h-[42px] bg-[#c8102e] px-5 text-[13px] font-semibold text-white disabled:opacity-60"
             >
               {saving ? t.admin.common.loading : t.admin.buildings.form.save}
@@ -456,7 +507,20 @@ export default function BuildingForm({ building, open, onOpenChange, onSaved, on
             ) : null}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+      <AdminPhotoEditorDialog
+        open={Boolean(photoBeingEdited)}
+        source={photoBeingEdited?.source}
+        error={photoEditorError}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setPhotoBeingEdited(null);
+            setPhotoEditorError('');
+          }
+        }}
+        onSave={saveEditedPhoto}
+      />
+    </>
   );
 }

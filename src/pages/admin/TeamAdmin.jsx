@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Image } from '@/components/ui/image';
+import AdminPhotoEditorDialog from '@/components/admin/AdminPhotoEditorDialog';
 import { base44 } from '@/api/base44Client';
 import { t } from '@/lib/i18n';
+import { uploadEditedPhoto } from '@/lib/uploadEditedPhoto';
 
 const FIELD =
   'h-[40px] w-full border border-white/10 bg-[#1f272b] px-3 text-[13px] text-white focus:border-[#c8102e] focus:outline-none';
@@ -15,6 +17,8 @@ export default function TeamAdmin() {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [photoEditorSource, setPhotoEditorSource] = useState('');
+  const [photoEditorError, setPhotoEditorError] = useState('');
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [loadError, setLoadError] = useState(false);
@@ -79,6 +83,25 @@ export default function TeamAdmin() {
       setDraft((current) => ({ ...current, photo_url: file_url }));
     } catch {
       setFormError(t.admin.team.errors.upload);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const saveEditedPhoto = async (editedImage) => {
+    if (!draft || !photoEditorSource) {
+      setPhotoEditorError(t.admin.common.photoEditError);
+      return;
+    }
+
+    setUploading(true);
+    setPhotoEditorError('');
+    try {
+      const photoUrl = await uploadEditedPhoto(editedImage);
+      setDraft((current) => ({ ...current, photo_url: photoUrl }));
+      setPhotoEditorSource('');
+    } catch {
+      setPhotoEditorError(t.admin.common.photoEditError);
     } finally {
       setUploading(false);
     }
@@ -181,7 +204,13 @@ export default function TeamAdmin() {
         ) : null}
       </div>
 
-      <Dialog open={Boolean(draft)} onOpenChange={(open) => !open && setDraft(null)}>
+      <Dialog open={Boolean(draft)} onOpenChange={(open) => {
+        if (!open) {
+          setDraft(null);
+          setPhotoEditorSource('');
+          setPhotoEditorError('');
+        }
+      }}>
         <DialogContent className="max-w-[560px] border-white/10 bg-[#263033]">
           <DialogTitle className="text-[18px] font-bold text-white">{t.admin.team.form.title}</DialogTitle>
           {draft ? (
@@ -246,7 +275,20 @@ export default function TeamAdmin() {
                   />
                 </label>
                 {draft.photo_url ? (
-                  <Image src={draft.photo_url} alt={draft.name} className="mt-3 h-20 w-20 rounded-full object-cover" />
+                  <div className="mt-3 flex items-center gap-3">
+                    <Image src={draft.photo_url} alt={draft.name} className="h-20 w-20 rounded-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhotoEditorError('');
+                        setPhotoEditorSource(draft.photo_url);
+                      }}
+                      className="flex min-h-[36px] items-center gap-2 border border-white/15 px-3 text-[12px] text-white hover:border-[#c9b28c]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t.admin.common.editPhotoButton}
+                    </button>
+                  </div>
                 ) : null}
               </div>
               <label className="flex items-center gap-3 text-[13px] text-[#d7dcde]">
@@ -269,7 +311,11 @@ export default function TeamAdmin() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDraft(null)}
+                  onClick={() => {
+                    setDraft(null);
+                    setPhotoEditorSource('');
+                    setPhotoEditorError('');
+                  }}
                   className="min-h-[42px] border border-white/15 px-4 text-[13px] text-[#d7dcde]"
                 >
                   {t.admin.common.cancel}
@@ -279,6 +325,18 @@ export default function TeamAdmin() {
           ) : null}
         </DialogContent>
       </Dialog>
+      <AdminPhotoEditorDialog
+        open={Boolean(photoEditorSource)}
+        source={photoEditorSource}
+        error={photoEditorError}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPhotoEditorSource('');
+            setPhotoEditorError('');
+          }
+        }}
+        onSave={saveEditedPhoto}
+      />
     </div>
   );
 }

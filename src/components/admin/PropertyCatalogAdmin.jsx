@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import AdminPhotoEditorDialog from '@/components/admin/AdminPhotoEditorDialog';
 import { base44 } from '@/api/base44Client';
 import { formatPrice } from '@/lib/price';
 import { t } from '@/lib/i18n';
+import { uploadEditedPhoto } from '@/lib/uploadEditedPhoto';
 
 const FIELD =
   'h-[38px] w-full border border-white/10 bg-[#1f272b] px-3 text-[13px] text-white focus:border-[#c8102e] focus:outline-none';
@@ -39,6 +41,8 @@ export default function PropertyCatalogAdmin() {
   const [photosText, setPhotosText] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [photoBeingEdited, setPhotoBeingEdited] = useState(null);
+  const [photoEditorError, setPhotoEditorError] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -148,6 +152,29 @@ export default function PropertyCatalogAdmin() {
     }
   };
 
+  const saveEditedPhoto = async (editedImage) => {
+    if (!photoBeingEdited) {
+      setPhotoEditorError(t.admin.common.photoEditError);
+      return;
+    }
+
+    setUploading(true);
+    setPhotoEditorError('');
+    try {
+      const photoUrl = await uploadEditedPhoto(editedImage);
+      setPhotosText((current) =>
+        lines(current)
+          .map((photo, index) => (index === photoBeingEdited.index ? photoUrl : photo))
+          .join('\n'),
+      );
+      setPhotoBeingEdited(null);
+    } catch {
+      setPhotoEditorError(t.admin.common.photoEditError);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const buildingById = new Map(buildings.map((building) => [building.id, building]));
 
   return (
@@ -201,7 +228,13 @@ export default function PropertyCatalogAdmin() {
         </table>
       </div>
 
-      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
+      <Dialog open={Boolean(editing)} onOpenChange={(open) => {
+        if (!open) {
+          setEditing(null);
+          setPhotoBeingEdited(null);
+          setPhotoEditorError('');
+        }
+      }}>
         <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] max-w-[760px] overflow-y-auto border-white/10 bg-[#263033]">
           <DialogTitle className="text-[18px] font-bold text-white">
             {draft.id ? copy.titleEdit : copy.titleCreate}
@@ -263,6 +296,25 @@ export default function PropertyCatalogAdmin() {
                 {uploading ? t.admin.buildings.form.uploading : t.admin.buildings.form.upload}
                 <input type="file" accept="image/*" multiple className="hidden" onChange={(event) => uploadPhotos(event.target.files)} />
               </label>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {lines(photosText).map((photo, index) => (
+                  <div key={`${photo}-${index}`} className="relative h-28 w-36 overflow-hidden border border-white/10">
+                    <img src={photo} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhotoEditorError('');
+                        setPhotoBeingEdited({ index, source: photo });
+                      }}
+                      aria-label={t.admin.common.editPhoto}
+                      className="absolute bottom-1 left-1 flex min-h-8 items-center gap-1 bg-[#1a2025]/90 px-2 text-[11px] font-medium text-white hover:bg-[#c8102e] focus:outline-none focus:ring-2 focus:ring-white"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      {t.admin.common.editPhotoButton}
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <label className="block">
@@ -301,6 +353,18 @@ export default function PropertyCatalogAdmin() {
           </div>
         </DialogContent>
       </Dialog>
+      <AdminPhotoEditorDialog
+        open={Boolean(photoBeingEdited)}
+        source={photoBeingEdited?.source}
+        error={photoEditorError}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPhotoBeingEdited(null);
+            setPhotoEditorError('');
+          }
+        }}
+        onSave={saveEditedPhoto}
+      />
     </section>
   );
 }
