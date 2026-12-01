@@ -5,13 +5,13 @@
 
 export async function currentActor(base44) {
   const me = await base44.auth.me().catch(() => null);
-  return me?.email || 'admin';
+  return me?.email || 'system';
 }
 
 export async function writeAudit(base44, { actor, action, entity, entity_id, meta }) {
   try {
     await base44.asServiceRole.entities.AuditLog.create({
-      actor: actor || 'admin',
+      actor: actor || 'system',
       action,
       entity,
       entity_id,

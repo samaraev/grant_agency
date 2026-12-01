@@ -25,7 +25,7 @@ export default function MetricaConversionCard({ lead, onSent }) {
       setResult(data);
       if (data.ok) onSent?.();
     } catch (error) {
-      setResult({ ok: false, reason: 'error', detail: error?.message });
+      setResult(error?.response?.data || { ok: false, reason: 'error', detail: error?.message });
     } finally {
       setSending(false);
     }
@@ -36,6 +36,7 @@ export default function MetricaConversionCard({ lead, onSent }) {
     if (result.ok) return c.sent;
     if (result.reason === 'already_sent') return c.alreadySent;
     if (result.reason === 'no_client_id') return c.noClientId;
+    if (result.reason === 'sent_not_tracked') return c.sentNotTracked;
     if (result.reason === 'no_metrica_token') return c.noToken;
     if (result.reason === 'metrica_not_configured') return c.notConfigured;
     return result.detail || c.error;

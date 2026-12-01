@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { requireAdmin } from '../../shared/guards.ts';
-import { readMetricaSettings, tokenPresent, metricaToken } from '../../shared/metrica.ts';
+import { GOAL_KEYS, readMetricaSettings, tokenPresent, metricaToken } from '../../shared/metrica.ts';
 
 const API = 'https://api-metrika.yandex.net/stat/v1/data';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -16,8 +16,15 @@ function isoDate(value: Date) {
 }
 
 function parseDate(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
-  return match ? String(value).trim() : '';
+  const date = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ? '' : date;
+}
+
+function shiftDate(date: string, days: number) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
 async function callApi(
@@ -28,6 +35,7 @@ async function callApi(
   const query = new URLSearchParams({ ids: counterId, accuracy: 'full', ...params });
   const response = await fetch(`${API}?${query.toString()}`, {
     headers: { Authorization: `OAuth ${token}` },
+    signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
@@ -40,10 +48,10 @@ function stripQuery(url: string) {
   const clean = String(url || '').trim();
   if (!clean) return '/';
   try {
-    const parsed = new URL(clean, 'https://placeholder.local');
-    return parsed.pathname || '/';
+    return new URL(clean).pathname || '/';
   } catch {
-    return clean.split('?')[0] || '/';
+    const path = clean.split(/[?#]/, 1)[0].trim();
+    return path ? (path.startsWith('/') ? path : `/${path}`) : '/';
   }
 }
 
@@ -94,11 +102,35 @@ export default async function (req) {
       });
     }
 
+    if (!/^\d+$/.test(settings.counterId)) {
+      return Response.json({ ok: false, reason: 'invalid_counter_id' }, { status: 400 });
+    }
+
     const today = isoDate(new Date());
-    const monthAgo = isoDate(new Date(Date.now() - 29 * 24 * 60 * 60 * 1000));
-    const dateFrom = parseDate(body?.date_from) || monthAgo;
-    const dateTo = parseDate(body?.date_to) || today;
-    const key = `${settings.counterId}|${dateFrom}|${dateTo}`;
+    const monthAgo = shiftDate(today, -29);
+    const hasDateFrom = body?.date_from !== undefined && body?.date_from !== null && body.date_from !== '';
+    const hasDateTo = body?.date_to !== undefined && body?.date_to !== null && body.date_to !== '';
+    const requestedFrom = hasDateFrom ? parseDate(body.date_from) : '';
+    const requestedTo = hasDateTo ? parseDate(body.date_to) : '';
+    if (hasDateFrom && !requestedFrom) {
+      return Response.json({ ok: false, reason: 'invalid_date_from' }, { status: 400 });
+    }
+    if (hasDateTo && !requestedTo) {
+      return Response.json({ ok: false, reason: 'invalid_date_to' }, { status: 400 });
+    }
+
+    const dateFrom = requestedFrom || monthAgo;
+    const dateTo = requestedTo || today;
+    if (dateFrom > dateTo) {
+      return Response.json({ ok: false, reason: 'invalid_date_range' }, { status: 400 });
+    }
+
+    const goalEntries = Object.entries(settings.goals || {})
+      .filter(([goalKey]) => GOAL_KEYS.includes(goalKey))
+      .map(([goalKey, raw]) => ({ goalKey, id: Number(raw) }))
+      .filter((entry) => Number.isSafeInteger(entry.id) && entry.id > 0);
+    const goalsKey = goalEntries.map((entry) => `${entry.goalKey}:${entry.id}`).join(',');
+    const key = `${settings.counterId}|${dateFrom}|${dateTo}|${goalsKey}`;
 
     const cached = cache.get(key);
     if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
@@ -106,11 +138,7 @@ export default async function (req) {
     }
 
     const token = metricaToken();
-    const goalEntries = Object.entries(settings.goals || {})
-      .map(([goalKey, raw]) => ({ goalKey, id: Number(raw) }))
-      .filter((entry) => Number.isFinite(entry.id) && entry.id > 0);
-
-    const goalMetrics = goalEntries.map((entry) => `ym:s:goal${Math.round(entry.id)}reaches`);
+    const goalMetrics = goalEntries.map((entry) => `ym:s:goal${entry.id}reaches`);
     const totalsResponse = await callApi(token, settings.counterId, {
       date1: dateFrom,
       date2: dateTo,
@@ -126,7 +154,7 @@ export default async function (req) {
         dimensions: 'ym:s:lastsignUTMSource',
         sort: '-ym:s:visits',
         limit: '50',
-      }).catch(() => null),
+      }),
       callApi(token, settings.counterId, {
         date1: dateFrom,
         date2: dateTo,
@@ -134,13 +162,13 @@ export default async function (req) {
         dimensions: 'ym:s:startURL',
         sort: '-ym:s:visits',
         limit: '50',
-      }).catch(() => null),
+      }),
       callApi(token, settings.counterId, {
         date1: dateFrom,
         date2: dateTo,
         metrics: 'ym:s:visits',
         dimensions: 'ym:s:deviceCategory',
-      }).catch(() => null),
+      }),
     ]);
 
     const payload = {
@@ -156,7 +184,7 @@ export default async function (req) {
       },
       goals: goalEntries.map((entry, index) => ({
         key: entry.goalKey,
-        goal_id: Math.round(entry.id),
+        goal_id: entry.id,
         reaches: Number(totalsRow[index + 2]) || 0,
       })),
       sources: (sourcesResponse?.data || []).map((row: any) => ({
@@ -176,6 +204,8 @@ export default async function (req) {
     cache.set(key, { at: Date.now(), payload });
     return Response.json(payload);
   } catch (error) {
-    return Response.json({ ok: false, reason: 'metrica_error', detail: error.message });
+    const detail = String(error?.message || error).slice(0, 200);
+    const status = detail.startsWith('metrica_api_') ? 502 : 500;
+    return Response.json({ ok: false, reason: 'metrica_error', detail }, { status });
   }
 }

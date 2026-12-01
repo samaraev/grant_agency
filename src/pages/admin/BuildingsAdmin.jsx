@@ -316,29 +316,7 @@ export default function BuildingsAdmin() {
             onClick={() =>
               downloadCsv(
                 'buildings-template.csv',
-                toCsv(
-                  [
-                    {
-                      address: 'ул. Примерная, 1',
-                      district: 'Центральный',
-                      street: 'ул. Примерная',
-                      house_number: '1',
-                      year_built: 1970,
-                      series_or_type: 'Панель',
-                      architectural_style: 'Неоклассицизм',
-                      amenities: 'Консьерж; Закрытый двор',
-                      parking_type: 'underground',
-                      has_lift: 'true',
-                      ceilings: 3.2,
-                      floors: 9,
-                      entrances: 4,
-                      apartments_count: 144,
-                      description: 'Описание дома',
-                      features: 'Первая особенность; Вторая особенность',
-                    },
-                  ],
-                  CSV_COLUMNS.map((key) => ({ key, label: key }))
-                )
+                toCsv([], CSV_COLUMNS.map((key) => ({ key, label: key })))
               )
             }
             className="mt-3 text-[12px] text-[#c9b28c] hover:text-white"

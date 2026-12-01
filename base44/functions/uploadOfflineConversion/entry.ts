@@ -31,11 +31,11 @@ export default async function (req) {
     );
     if (!lead) return Response.json({ ok: false, reason: 'lead_not_found' }, { status: 404 });
 
-    const user = await base44.auth.me().catch(() => null);
+    const user = await base44.auth.me();
     const result = await sendOfflineConversion(base44, {
       lead,
       goalKey,
-      actor: user?.email || 'demo',
+      actor: user?.email || 'system',
     });
 
     return Response.json(result, { status: result.ok ? 200 : 200 });

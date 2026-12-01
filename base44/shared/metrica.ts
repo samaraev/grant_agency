@@ -39,9 +39,7 @@ export function tokenPresent(): boolean {
 
 /** Единственная запись настроек интеграций. */
 export async function readMetricaSettings(base44: any) {
-  const page = await base44.asServiceRole.entities.IntegrationSettings.list({ limit: 1 }).catch(
-    () => ({ items: [] })
-  );
+  const page = await base44.asServiceRole.entities.IntegrationSettings.list({ limit: 1 });
   const record = page?.items?.[0] || null;
   const goals =
     record?.metrica_goal_ids && typeof record.metrica_goal_ids === 'object'
@@ -153,6 +151,7 @@ export async function sendOfflineConversion(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ offline_conversions: [conversion] }),
+      signal: AbortSignal.timeout(10000),
     });
   } catch (error) {
     await writeAudit(base44, {
@@ -184,19 +183,48 @@ export async function sendOfflineConversion(
   sentList.push({ goal_key: goalKey, at });
 
   // Отметку ставим первым делом: она защищает от повторной отправки.
-  await base44.asServiceRole.entities.Lead.update(lead.id, {
-    offline_conversions_sent: sentList,
-  }).catch(() => null);
+  try {
+    await base44.asServiceRole.entities.Lead.update(lead.id, {
+      offline_conversions_sent: sentList,
+    });
+  } catch (error) {
+    await writeAudit(base44, {
+      actor,
+      action: 'metrica.offline_conversion_tracking_failed',
+      entity: 'Lead',
+      entity_id: lead.id,
+      meta: {
+        goal_key: goalKey,
+        goal_id: gid,
+        reason: String((error as Error).message || error).slice(0, 200),
+      },
+    });
+    return { ok: false, reason: 'sent_not_tracked', goal_key: goalKey, goal_id: gid };
+  }
 
-  await base44.asServiceRole.entities.Communication.create({
-    lead_id: lead.id,
-    channel: 'note',
-    direction: 'out',
-    body: `Offline conversion sent to Metrica: ${goalKey}`,
-    status: 'sent',
-    created_by: actor || 'demo',
-    sent_at: at,
-  }).catch(() => null);
+  try {
+    await base44.asServiceRole.entities.Communication.create({
+      lead_id: lead.id,
+      channel: 'note',
+      direction: 'out',
+      body: `Offline conversion sent to Metrica: ${goalKey}`,
+      status: 'sent',
+      created_by: actor || 'system',
+      sent_at: at,
+    });
+  } catch (error) {
+    await writeAudit(base44, {
+      actor,
+      action: 'metrica.offline_conversion_note_failed',
+      entity: 'Lead',
+      entity_id: lead.id,
+      meta: {
+        goal_key: goalKey,
+        goal_id: gid,
+        reason: String((error as Error).message || error).slice(0, 200),
+      },
+    });
+  }
 
   await writeAudit(base44, {
     actor,

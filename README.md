@@ -1,6 +1,6 @@
 # ГРАНТ — Дом изнутри (Grant Agency)
 
-A hyperlocal real-estate agency site **and** back office for **Khamovniki, Moscow**. The public side is an address-first database of buildings with editorial pages for owners and buyers. The private side is a complete in-house CRM: a ten-stage lead funnel, communications, message sequences, meetings, tasks, documents, reports and Yandex Metrica — all in a bilingual (RU/EN) interface.
+A hyperlocal real-estate agency site **and** back office for **Khamovniki, Moscow**. The public side combines an address-first building directory, a for-sale property catalog, and editorial pages for owners and buyers. The private admin workspace includes both content management and an in-house CRM: a ten-stage lead funnel, communications, message sequences, meetings, tasks, documents, reports, and Yandex Metrica — all in a bilingual (RU/EN) interface.
 
 - Live app: <https://grant-home-inside.base44.app>
 - Русская версия документа: [README.ru.md](README.ru.md)
@@ -79,8 +79,8 @@ npm run preview    # preview the built bundle
 | Route | Page file | What it is |
 | --- | --- | --- |
 | `/` | `pages/Home.jsx` | Khamovniki landing page: hero, agency history, cluster principles, price/comparison/analysis, process, limits, contact, building discovery, services, and owner form |
-| `/search` | `pages/Search.jsx` | Portfolio with URL-driven filters, list and map views, capture of unknown addresses |
-| `/house/:id` | `pages/House.jsx` | Shared building page: confirmed facts, record description, typical areas, photos, optional media, and prefilled lead actions |
+| `/search` | `pages/Search.jsx` | Published address directory and a separate for-sale property catalog, with filters, list/map views, comparison, and an enquiry form for unmatched searches |
+| `/house/:id` | `pages/House.jsx` | Shared building page: confirmed facts, photos, description, passport, typical areas, living features, optional media, and prefilled lead actions |
 | `/khamovniki` | 301 redirect | Redirects to `/`; use `/#khamovniki` for the homepage cluster section |
 | `/sobstvennikam` | `pages/Owners.jsx` | For owners: what owners ask, how the consultation goes, what we do not do, form |
 | `/pokupatelyam` | `pages/Buyers.jsx` | For buyers: what buyers ask, pre-purchase checklist, form |
@@ -110,14 +110,16 @@ Public pages render inside the shared shell `components/Layout.jsx` (Header + `L
 | 4 | `HelpSection` | Three owner-focused lenses: price, comparison and analysis |
 | 5 | `ClusterProcess` | Request → qualified conversation → agreement → deal |
 | 6 | `ClusterLimits` | Four explicit limits on valuations, promises, new builds and publication without consent |
-| 7 | `BuildingsDiscoverySection` | Featured entries from the primary building directory; full listings remain in `/search` |
-| 8 | `MapSection` | Published building map with compact marker popups linking to building details |
+| 7 | `BuildingsDiscoverySection` | Up to three featured published buildings from the main directory, with one link to the full directory and a neutral empty state |
+| 8 | `MapSection` | Full-width published-building map; markers open compact in-map cards linking to building details |
 | 9 | `ServicesSection` | Services from the `Service` entity |
 | 10 | `ContactsSection` | Phone, e-mail, hours, office landmark |
 | 11 | `ClusterContact` | Khamovniki point of contact, Артём |
 | 12 | `OwnerFormSection` | The existing apartment-analysis lead form, at the end of the page |
 
 The Base44 published-site URL redirect keeps `/khamovniki` as a 301 to `/`; internal links target `/#khamovniki`.
+
+The hero keeps address search and the owner / buyer enquiry actions, with a prominent tap-to-call phone number. The homepage preview uses the same published building records as the directory; it has no demo cards or duplicate search controls. The map uses the freed space for a full-width layout, and its popup uses the shared short building card. If there are no eligible published buildings, the preview and map show a neutral empty state.
 
 Data is loaded once in `Home.jsx` with `useBuildingList({ limit: 60 })` (published only) and split by `lib/khamovniki.js`:
 
@@ -126,33 +128,37 @@ Data is loaded once in `Home.jsx` with `useBuildingList({ limit: 60 })` (publish
 - `byPriority(a, b)` — priority first, then `expert_verified`, then year;
 - `featuredBuildings(buildings)` — `is_featured` only, ordered by `featured_order`.
 
-The hero cover falls back to `HERO_IMAGE` from `lib/sample-buildings.js` when the database has no photo; the About map uses `MAP_IMAGE` from the same file. Those files hold **assets and sample records only** — the live site reads the database.
+The hero cover falls back to the `HERO_IMAGE` asset from `lib/sample-buildings.js` when the database has no photo; the About map uses its `MAP_IMAGE` asset. Seed/sample records are not used to populate public building cards: public listings come from the published database records.
 
 ### 4.3 Address search
 
-`components/AddressSearch.jsx` matches the typed text against the already loaded buildings (address, street, district, city).
+`components/AddressSearch.jsx` matches typed text against loaded building addresses and streets.
 
 - **Match** → navigates to `/house/:id`.
-- **No match** → navigates to `/search?q=…`, where the empty state offers to leave the address as a request.
+- **No match** → navigates to `/search?q=…`, where the empty state offers to submit the address as an enquiry.
 - Both outcomes fire `address_search` with `matched: true|false`.
 
-### 4.4 Search page
+### 4.4 Address directory and property catalog
 
-Filters live in the URL, so any view is shareable:
+The `/search` route and **Addresses** navigation item remain unchanged; the page and browser title are **Address list**. It presents two catalogs: **Buildings** and **Apartments and properties**, with the subtitle “Find a house by address, street, or nearest metro station.” Search and filter values are stored in the URL:
 
 | Param | Meaning |
 | --- | --- |
-| `q` | Full-text over address, street, district, city |
-| `district` | District filter |
-| `street` | Street filter |
-| `group` | `offices` \| `residences` \| `estates` (maps `property_type` via `PROPERTY_GROUPS`) |
-| `deal` | `sale` \| `rent` |
+| `catalog` | `buildings` or `properties` |
+| `q` | Address and street search |
+| `type` | `residential` or `commercial`; unknown types are not guessed into a category |
+| `street` | Street filter, options from the active catalog |
+| `metro` | Nearest-metro filter, options derived from stations present in the active data |
+| Property-only advanced filters | Rooms, availability, price range, area range, floor range |
+| Building-only advanced filters | Year range, parking type, elevator presence, expert verification |
 
-Views: **list** (cards) and **map**. `PROPERTY_GROUPS` in `lib/price.js`: `offices → office, corporate_housing`; `residences → apartment, penthouse`; `estates → dacha, estate`. `residential` (a generic house) is reachable without a group filter.
+Both catalogs use the same list/map toggle, result count, active filters, and empty-state flow; the map is built from the same filtered results as the list. An empty result offers to clear filters and submit an enquiry. Property results are for-sale records only; rental listings and rental filters are not shown publicly. Visitors can compare up to three items in the active catalog.
+
+The shared short building card is used in the homepage preview, address directory, and map popups. It shows a real photo or a neutral placeholder, the nearest metro only when known, confirmed building facts, the address, and one details action. It omits deal and prestige labels. Unpublished buildings are hidden from search, homepage selection, map markers, and direct public detail URLs.
 
 ### 4.5 Building page
 
-The shared template shows only populated, confirmed house facts; the description stored on that building record; `ApartmentNote` layout and area fields; house-specific photos; and optional history, floor-plan images, and video when present. Internal apartment-note fields are not exposed. The contact actions open the existing lead form pre-filled with the house address and building ID (`owner_sell`, `buyer_buy`, or `general`).
+The shared template shows the address, nearest metro and confirmed key facts, followed by a gallery of the building's photos, its saved description, a house passport, typical apartment areas with a note that individual units may differ, and living features. Each section is hidden when it has no data; optional history, floor plans, and video appear only when available. Internal apartment-note fields, prices, deal labels, and empty media blocks are not exposed. Contact actions open the existing lead form with the house address and building ID prefilled (`owner_sell`, `buyer_buy`, or `general`).
 
 ### 4.6 Content pages
 
@@ -160,7 +166,7 @@ The shared template shows only populated, confirmed house facts; the description
 - **Buyers** — the six buyer questions plus an eight-point pre-purchase checklist (ownership and encumbrances, chain of ownership, structure, utilities, original details, approvals, neighbours and management, plans around the house).
 - **Khamovniki (cluster)** — hero, four reasons for one-cluster work, the four-step process (request → qualified conversation → agreement → deal), four stated limits, the contact block with the responsible person and hours, search and form.
 - **Services** — `Service` records split by `status` into "available now" and "planned" (`planned` is visibly labelled), plus a four-stage roadmap (website → first requests → content → further services).
-- **About** — positioning, four-paragraph story, three pillars, `TeamMember` cards (`is_public: true` only), and `Claim` records where `is_verified: true` with proof notes.
+- **About** — positioning, four-paragraph story, three pillars, `TeamMember` cards (`is_public: true` only), and `Claim` records where `is_verified: true` with proof notes. Team entries and their photos are managed in `/admin/team`.
 - **Contacts** — office address, landmark, hours, map, and the lead form.
 - **Privacy** — eight sections (data collected, purpose, legal basis, transfers, retention, rights, call recording, channels) with an explicit note that the text needs company details and legal review.
 
@@ -172,7 +178,7 @@ One form (`components/LeadForm.jsx`) inside one dialog (`components/LeadDialog.j
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `type` | enum | `owner_appraise`, `owner_sell`, `buyer_buy`, `buyer_check`, `general`, `rent` |
+| `type` | enum | Public form options: `owner_appraise`, `owner_sell`, `buyer_buy`, `buyer_check`, `general` |
 | `address_text` | text | Suggestions come from the loaded buildings; free text is allowed |
 | `name` | text | ≥ 2 characters, required |
 | `phone` | text | Normalised to 11 digits, required |
@@ -188,7 +194,7 @@ One form (`components/LeadForm.jsx`) inside one dialog (`components/LeadDialog.j
 2. **Honeypot** — filled → `{ ok: true }` with nothing written. Bots learn nothing.
 3. **Rate limit** — per IP inside a 10-minute window; exceeding it returns `429 { error: "rate_limited" }`. The UI shows a "too many requests, call us instead" message.
 4. **Building match** — the typed address is matched to a `Building` and stored as `building_id` when found.
-5. **Inference** — `pipeline` (`owner_sale` / `buyer_search` / `rental`), `cluster` (`khamovniki` / `other`) and `person_role` (`owner` / `buyer` / `tenant` / `other`) are derived from the request type and the address; `area_flag` records `in_target` / `outside` / `unknown`.
+5. **Inference** — `pipeline` (`owner_sale` / `buyer_search` / `rental`), `cluster` (`khamovniki` / `other`) and `person_role` (`owner` / `buyer` / `tenant` / `other`) are derived from the request type and the address; `area_flag` records `in_target` / `outside` / `unknown`. Rental / tenant values are retained for internal or legacy CRM records, not offered as public form or catalog options.
 6. **Attribution** — UTM parameters (persisted in `sessionStorage` for the session), otherwise `referrer`, otherwise `direct`; `utm_*`, `referrer`, `page_path` and the Metrica **ClientID** are stored on the lead (`client_id`).
 7. **Creation** — `status: "new_inquiry"`, `consent_at`, and the first `StatusHistory` record.
 8. **Notification** — e-mail to `AdminSettings.default_responsible`, falling back to `SiteSettings.admin_email`.
@@ -227,9 +233,9 @@ Loads up to 300 leads, the first `AdminSettings` record and up to 200 open tasks
 | `/admin/reports` | Weekly / monthly reports: period metrics computed automatically, six narrative blocks, save, print / PDF, e-mail the report, send the digest now, history of saved reports |
 | `/admin/tasks` | Today and overdue, "my tasks", filters by assignee / status / priority / overdue, bulk complete or cancel, lead-scoped view (`?lead_id=`), create / edit (`TaskDialog`), manual "send reminders" |
 | `/admin/sequences` | Per sequence and channel: auto-send toggle, delay in hours, template, active switch; 7-day send summary; "send queued" flush; plus a **Message templates** section (create, edit, delete) showing each template's channel, text and the sequences that use it |
-| `/admin/buildings` | Create / edit / delete (`BuildingForm`), house/property photo upload and editing, coordinate picker on the map, publish / priority / expert flags, homepage placement (`BuildingPlacementFields`), CSV export and import |
+| `/admin/buildings` | Buildings, property catalog, and apartment notes; create / edit / delete, photo upload, coordinate picker, publish / priority / expert flags, homepage placement (`BuildingPlacementFields`), CSV export and import |
 | `/admin/services` | CRUD for `Service`: title, short description, audience, status (`active` / `planned`), order |
-| `/admin/team` | CRUD for `TeamMember`: name, role, local bio, photo, `is_public` |
+| `/admin/team` | CRUD for `TeamMember`: name, role, local bio, photo, `is_public`; edits the public About-page team section |
 | `/admin/analytics` | Last 30 days over the 800 newest events, 500 newest leads and 200 buildings: top searches, unmatched searches, most viewed buildings, qualified conversations by source and landing page, funnel conversion, owners vs buyers, cluster split, rejection reasons, form start → submit drop-off, plus a by-agent table (7 / 30 / 90 days: requests, qualified, meetings held, contracts, deals, deal sum, commission) |
 | `/admin/metrica` | Metrica next to the CRM: visits, users and goals for 7 / 30 / 90 days or a custom range, sources joined to requests and deals, pages producing qualified conversations |
 | `/admin/integrations` | SMS and telephony providers, sender names, admin number for two-step calls and tests, provider status and test sends, delivery webhook address, Metrica counter / goals / token badge, editable contact details |
@@ -238,15 +244,14 @@ Loads up to 300 leads, the first `AdminSettings` record and up to 200 open tasks
 
 ### 6.3 Uploads in the admin
 
-- Building photos and team photos use `UploadPublicFile` — **stored publicly (anyone with the link can open them)**, because they are displayed on the public site.
-- Building, property, and team photos can be edited in the admin with brightness, contrast, hue, saturation, exposure, warmth, crop (4:3, 3:2, or free-form), and rotation/straightening controls; flips, blur, filters, annotation, watermark, and arbitrary resizing remain disabled. Images selected for private client documents can also be edited before upload and remain in private storage. Saving uploads the edited image and replaces its URL in the corresponding public-photo draft.
-- Client documents use `UploadPrivateFile` — **stored privately**, opened only through a short-lived signed URL issued by `getDocumentUrl`.
+- Building, property, and team photos use the existing public upload flow — **stored publicly (anyone with the link can open them)** because they can appear on the public site. The shared, admin-only, lazy-loaded photo editor is available for these photo workflows; it supports brightness, contrast, hue, saturation, exposure/value, warmth, 4:3 / 3:2 / free-form cropping, and rotation/straightening. It does not expose flips, blur, filters, annotation, watermark, or arbitrary resizing. Saving uploads the edited image through the existing public storage path and replaces the photo URL in the current draft. The editor is not available for client documents.
+- Client documents use `UploadPrivateFile` — **stored privately**, opened only through a short-lived signed URL issued by `getDocumentUrl`; document upload and privacy behavior are unchanged by the photo editor.
 
 ### 6.4 Buildings CSV
 
-Export writes every building with `features` joined by `; `. Import matches rows by `address` (case-insensitive): existing addresses are updated, new ones are created, and the dialog reports created / updated / failed counts.
+The page loads up to 500 buildings. Export writes these records with `features` joined by `; ` and adds `is_published`. Import matches rows by normalized `address`: existing addresses are updated, new ones are created, and the dialog reports created / updated / failed counts. Import does not change publication status or overwrite photo/video arrays.
 
-Imported columns: `address`, `property_type`, `deal_type`, `price`, `area`, `district`, `street`, `house_number`, `year_built`, `series_or_type`, `floors`, `entrances`, `apartments_count`, `description`, `features`, `latitude`, `longitude`, `is_priority`, `expert_verified`, `verified_at`, `verified_by`; `is_published` is honoured when present (`"false"` keeps a row as a draft). Photo and video arrays are never overwritten by an import.
+Imported columns: `address`, `district`, `street`, `house_number`, `year_built`, `series_or_type`, `architectural_style`, `amenities`, `parking_type`, `has_lift`, `ceilings`, `floors`, `entrances`, `apartments_count`, `description`, `features`, `is_priority`, `expert_verified`, `verified_at`, and `verified_by`.
 
 ## 7. Lead funnel
 
@@ -525,7 +530,9 @@ Warm dark editorial theme with square geometry and a single accent family.
 | `--muted-foreground` / `--subtle-foreground` | warm greys | Secondary text |
 | `--radius` | `0.25rem` | Square geometry everywhere |
 
-Typography: **Cormorant Garamond** (`--font-heading`, 300–700), **Montserrat** (`--font-body`, 300–700), **JetBrains Mono** (`--font-mono`). Headings 1–2 are weight 400, level 3 is 500.
+Typography: **Cormorant Garamond** (`--font-heading`, 300–700), **Montserrat** (`--font-body`, 300–700), **JetBrains Mono** (`--font-mono`). Choose responsive sizes and weights per component to preserve hierarchy rather than enlarging every element uniformly.
+
+Public copy uses a responsive type hierarchy rather than scaling every element uniformly: large page titles, distinct section headings, readable body and helper text, and legible labels/navigation. The homepage phone number is prominent and uses Montserrat. Preserve this hierarchy and flexible wrapping on mobile and zoomed layouts.
 
 Utilities in `src/index.css`: `.rule` (hairline ending in a small terracotta square), `.pulse` (warm hero glow), `.eyebrow` (uppercase tracking label), `.link-underline`, `.fade-up`, `.metrica-dot` (staggered reveal of Metrica chart dots, reduced-motion aware), plus `@media print` rules that print only `#lead-print` and `#report-print`.
 
