@@ -196,6 +196,10 @@ export default function Search() {
     return [...unique.values()];
   }, [catalog, filteredBuildings, filteredProperties]);
   const results = catalog === 'properties' ? filteredProperties : filteredBuildings;
+  const cardGridClass =
+    catalog === 'properties'
+      ? 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
+      : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
   const update = (key, value) => {
     const next = new URLSearchParams(params);
@@ -435,8 +439,8 @@ export default function Search() {
 
       <div className="mt-8">
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div className={cardGridClass}>
+            {Array.from({ length: catalog === 'properties' ? 6 : 8 }, (_, i) => (
               <div key={i} className="border border-white/10 bg-[#263033]">
                 <Skeleton className="aspect-[4/3] w-full bg-white/10" />
                 <div className="space-y-3 p-5">
@@ -452,7 +456,7 @@ export default function Search() {
           </p>
         ) : results.length > 0 ? (
           view === 'list' ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={cardGridClass}>
               {catalog === 'properties'
                 ? filteredProperties.map((property) => (
                     <PropertyCard
@@ -468,6 +472,7 @@ export default function Search() {
                       key={building.id}
                       building={building}
                       onNavigate={navigate}
+                      showExtendedDetails
                     />
                   ))}
             </div>
