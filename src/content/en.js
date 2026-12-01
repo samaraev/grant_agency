@@ -1332,6 +1332,16 @@ const en = {
       subtitle: 'The people shown on the About us page.',
       add: 'Add person',
       empty: 'No team members yet',
+      public: 'Public',
+      hidden: 'Hidden',
+      retry: 'Retry',
+      errors: {
+        load: 'Could not load the team list.',
+        save: 'Could not save this team member. Please try again.',
+        delete: 'Could not delete this team member. Please try again.',
+        upload: 'Could not upload the photo. Check the file and try again.',
+        nameRequired: 'Enter the team member’s name.',
+      },
       form: {
         title: 'Team member',
         name: 'Name',
