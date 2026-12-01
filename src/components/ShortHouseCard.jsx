@@ -92,10 +92,11 @@ export default function ShortHouseCard({
     (building.has_lift === false || (elevatorCount === 0 && building.has_lift !== true));
   const facts = [
     year ? { label: t.common.year, value: String(year) } : null,
-    floors ? { label: t.common.floors, value: String(floors) } : null,
     ceilings
       ? { label: cardCopy.ceilingHeight, value: `${ceilings} ${cardCopy.meters}` }
       : null,
+    metro ? { label: t.search.metro, value: metro } : null,
+    floors ? { label: t.common.floors, value: String(floors) } : null,
     explicitConstruction
       ? { label: cardCopy.floorConstruction, value: explicitConstruction }
       : seriesOrType
@@ -129,11 +130,6 @@ export default function ShortHouseCard({
         )}
       >
         <HousePhoto building={building} src={photo} />
-        {metro ? (
-          <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] break-words bg-[#1a2025]/90 px-3 py-1.5 text-[13px] font-medium leading-snug text-white">
-            {metro}
-          </span>
-        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
