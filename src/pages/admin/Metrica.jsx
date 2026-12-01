@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { t } from '@/lib/i18n';
+import { dateLocale, t } from '@/lib/i18n';
 import MetricaStatCard from '@/components/admin/metrica/MetricaStatCard';
 import MetricaJoinTable from '@/components/admin/metrica/MetricaJoinTable';
 import MetricaQualifiedPages from '@/components/admin/metrica/MetricaQualifiedPages';
@@ -24,8 +24,8 @@ const shift = (days) => {
   const [year, month, day] = moscowDate().split('-').map(Number);
   return iso(new Date(Date.UTC(year, month - 1, day - (days - 1))));
 };
-const number = (value) => Number(value || 0).toLocaleString('ru-RU');
-const formatCount = (value) => Math.round(value).toLocaleString('ru-RU');
+const number = (value) => Number(value || 0).toLocaleString(dateLocale());
+const formatCount = (value) => Math.round(value).toLocaleString(dateLocale());
 const PAGE_SIZE = 5000;
 
 async function fetchAllFiltered(fetchPage) {
@@ -244,7 +244,7 @@ export default function Metrica() {
         />
         {stats?.generated_at ? (
           <span className="text-[11px] text-[#6f7a7f]">
-            {c.updated} {new Date(stats.generated_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+            {c.updated} {new Date(stats.generated_at).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
           </span>
         ) : null}
       </div>

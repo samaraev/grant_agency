@@ -1,4 +1,6 @@
-const number = (value) => Number(value || 0).toLocaleString('ru-RU');
+import { dateLocale } from '@/lib/i18n';
+
+const number = (value) => Number(value || 0).toLocaleString(dateLocale());
 const cell = (value) => (value === null || value === undefined ? '—' : number(value));
 
 /** Источник → визиты (Метрика) → обращения и дальше по воронке (CRM). */

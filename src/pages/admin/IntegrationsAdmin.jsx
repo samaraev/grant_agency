@@ -118,7 +118,7 @@ export default function IntegrationsAdmin() {
     const digits = String(record?.call_first_number || '').replace(/\D/g, '');
     if (!digits) return;
     window.open(
-      `https://wa.me/${digits}?text=${encodeURIComponent('Проверка связи: WhatsApp из админки ГРАНТ.')}`,
+      `https://wa.me/${digits}?text=${encodeURIComponent(c.whatsappTestMessage)}`,
       '_blank',
       'noopener'
     );

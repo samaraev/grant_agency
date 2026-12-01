@@ -98,7 +98,7 @@ export default function MeetingsCalendar({ meetings, month, onMonthChange, leads
                     title={`${leadsById[meeting.lead_id] || ''} · ${statusLabels[meeting.status] || ''}`}
                     className="truncate bg-[#c8102e]/15 px-1 py-0.5 text-[10px] text-white"
                   >
-                    {new Date(meeting.starts_at).toLocaleTimeString('ru-RU', {
+                    {new Date(meeting.starts_at).toLocaleTimeString(dateLocale(), {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}{' '}
