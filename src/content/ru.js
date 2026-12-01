@@ -365,7 +365,7 @@ const ru = {
     videoTitle: 'Видео изнутри',
     historyTitle: 'История дома',
     floorPlansTitle: 'Планы этажей',
-    contactTitle: 'Связаться по этому дому',
+    contactTitle: 'Обращение',
     sellApartment: 'Продать квартиру',
     buyInHouse: 'Купить квартиру в этом доме',
     contactUs: 'Связаться с нами',
