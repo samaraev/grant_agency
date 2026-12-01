@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Image } from '@/components/ui/image';
@@ -15,35 +15,60 @@ export default function TeamAdmin() {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [formError, setFormError] = useState('');
 
-  const load = () => {
+  const load = useCallback(async () => {
     setLoading(true);
-    base44.entities.TeamMember.list({ limit: 100 })
-      .then((page) => setItems(page?.items || []))
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
-  };
+    setLoadError(false);
+    try {
+      const page = await base44.entities.TeamMember.list({ sort: 'created_date', limit: 100 });
+      setItems(page?.items || []);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const save = async () => {
-    if (!draft?.name) return;
+    const name = draft?.name?.trim();
+    if (!name) {
+      setFormError(t.admin.team.errors.nameRequired);
+      return;
+    }
     const payload = {
-      name: draft.name,
-      role: draft.role,
-      local_bio: draft.local_bio,
-      photo_url: draft.photo_url,
+      name,
+      role: (draft.role || '').trim(),
+      local_bio: (draft.local_bio || '').trim(),
+      photo_url: draft.photo_url || '',
       is_public: Boolean(draft.is_public),
     };
-    if (draft.id) await base44.entities.TeamMember.update(draft.id, payload);
-    else await base44.entities.TeamMember.create(payload);
-    setDraft(null);
-    load();
+    setSaving(true);
+    setFormError('');
+    try {
+      if (draft.id) await base44.entities.TeamMember.update(draft.id, payload);
+      else await base44.entities.TeamMember.create(payload);
+      setDraft(null);
+      await load();
+    } catch {
+      setFormError(t.admin.team.errors.save);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const upload = async (file) => {
     if (!file) return;
     setUploading(true);
+    setFormError('');
     try {
       const { data } = await base44.functions.invoke('adminUpload', {
         file,
@@ -52,14 +77,24 @@ export default function TeamAdmin() {
       const file_url = data?.file_url;
       if (!file_url) throw new Error('upload_failed');
       setDraft((current) => ({ ...current, photo_url: file_url }));
+    } catch {
+      setFormError(t.admin.team.errors.upload);
     } finally {
       setUploading(false);
     }
   };
 
   const remove = async (id) => {
-    await base44.entities.TeamMember.delete(id);
-    load();
+    setDeletingId(id);
+    setActionError('');
+    try {
+      await base44.entities.TeamMember.delete(id);
+      await load();
+    } catch {
+      setActionError(t.admin.team.errors.delete);
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -72,13 +107,26 @@ export default function TeamAdmin() {
         </div>
         <button
           type="button"
-          onClick={() => setDraft({ ...EMPTY })}
+          onClick={() => {
+            setFormError('');
+            setDraft({ ...EMPTY });
+          }}
           className="flex min-h-[40px] items-center gap-2 bg-[#c8102e] px-4 text-[12.5px] font-semibold text-white"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {t.admin.team.add}
         </button>
       </div>
+
+      {loadError ? (
+        <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[#c8102e]/40 bg-[#c8102e]/10 p-3 text-[12px] text-white">
+          <span>{t.admin.team.errors.load}</span>
+          <button type="button" onClick={load} className="min-h-[34px] border border-white/20 px-3 text-white">
+            {t.admin.team.retry}
+          </button>
+        </div>
+      ) : null}
+      {actionError ? <p role="alert" className="mt-4 text-[12px] text-[#f3a5ae]">{actionError}</p> : null}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {loading ? (
@@ -105,7 +153,10 @@ export default function TeamAdmin() {
               <div className="mt-4 flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setDraft({ ...member })}
+                  onClick={() => {
+                    setFormError('');
+                    setDraft({ ...member });
+                  }}
                   className="min-h-[34px] border border-white/15 px-3 text-[12px] text-white"
                 >
                   {t.admin.common.edit}
@@ -113,27 +164,34 @@ export default function TeamAdmin() {
                 <button
                   type="button"
                   onClick={() => remove(member.id)}
+                  disabled={deletingId === member.id}
                   aria-label={t.admin.common.delete}
-                  className="flex min-h-[34px] items-center border border-white/10 px-3 text-[#8f9a9f] hover:border-[#c8102e] hover:text-[#c9b28c]"
+                  className="flex min-h-[34px] items-center border border-white/10 px-3 text-[#8f9a9f] hover:border-[#c8102e] hover:text-[#c9b28c] disabled:cursor-wait disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <span className="ml-auto text-[10.5px] uppercase tracking-[0.14em] text-[#778287]">
-                  {member.is_public ? 'public' : 'hidden'}
+                  {member.is_public ? t.admin.team.public : t.admin.team.hidden}
                 </span>
               </div>
             </div>
           ))
-        ) : (
+        ) : !loadError ? (
           <p className="text-[13px] text-[#8f9a9f]">{t.admin.team.empty}</p>
-        )}
+        ) : null}
       </div>
 
       <Dialog open={Boolean(draft)} onOpenChange={(open) => !open && setDraft(null)}>
         <DialogContent className="max-w-[560px] border-white/10 bg-[#263033]">
           <DialogTitle className="text-[18px] font-bold text-white">{t.admin.team.form.title}</DialogTitle>
           {draft ? (
-            <div className="space-y-4">
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                save();
+              }}
+            >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="tm-name" className="eyebrow mb-2 block">
@@ -141,8 +199,12 @@ export default function TeamAdmin() {
                   </label>
                   <input
                     id="tm-name"
+                    required
                     value={draft.name}
-                    onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                    onChange={(event) => {
+                      setFormError('');
+                      setDraft({ ...draft, name: event.target.value });
+                    }}
                     className={FIELD}
                   />
                 </div>
@@ -179,6 +241,7 @@ export default function TeamAdmin() {
                     type="file"
                     accept="image/*"
                     className="hidden"
+                    disabled={uploading}
                     onChange={(event) => upload(event.target.files?.[0])}
                   />
                 </label>
@@ -195,13 +258,14 @@ export default function TeamAdmin() {
                 />
                 {t.admin.team.form.isPublic}
               </label>
+              {formError ? <p role="alert" className="text-[12px] text-[#f3a5ae]">{formError}</p> : null}
               <div className="flex gap-3 pt-1">
                 <button
-                  type="button"
-                  onClick={save}
-                  className="min-h-[42px] bg-[#c8102e] px-5 text-[13px] font-semibold text-white"
+                  type="submit"
+                  disabled={saving || uploading}
+                  className="min-h-[42px] bg-[#c8102e] px-5 text-[13px] font-semibold text-white disabled:cursor-wait disabled:opacity-50"
                 >
-                  {t.admin.team.form.save}
+                  {saving ? t.admin.common.loading : t.admin.team.form.save}
                 </button>
                 <button
                   type="button"
@@ -211,7 +275,7 @@ export default function TeamAdmin() {
                   {t.admin.common.cancel}
                 </button>
               </div>
-            </div>
+            </form>
           ) : null}
         </DialogContent>
       </Dialog>
