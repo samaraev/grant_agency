@@ -70,7 +70,6 @@ export default function ShortHouseCard({
   const entrances = positiveNumber(building.entrances);
   const apartments = positiveNumber(building.apartments_count);
   const ceilings = positiveNumber(building.ceilings);
-  const description = showExtendedDetails ? textValue(building.description) : null;
   const explicitConstruction =
     textValue(building.floor_construction) || textValue(building.slab_type);
   const seriesOrType = textValue(building.series_or_type);
@@ -163,12 +162,6 @@ export default function ShortHouseCard({
             ))}
           </ul>
         ) : null}
-        {description ? (
-          <p className="mt-4 line-clamp-3 text-[12.5px] leading-relaxed text-[#b0b8bc]">
-            {description}
-          </p>
-        ) : null}
-
         <a
           href={detailsPath}
           onClick={(event) => {
