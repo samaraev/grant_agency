@@ -1,0 +1,20 @@
+.admin-photo-editor-dialog > button:last-of-type {
+  display: none;
+}
+
+.admin-photo-editor__canvas,
+.admin-photo-editor__canvas .FIE_root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.admin-photo-editor__canvas .FIE_flip-x-tool-button,
+.admin-photo-editor__canvas .FIE_flip-y-tool-button,
+.admin-photo-editor__canvas .FIE_blur-tool-button {
+  display: none !important;
+}
+
+.FIE_crop-presets-menu > div > :nth-child(-n + 4) {
+  display: none !important;
+}
