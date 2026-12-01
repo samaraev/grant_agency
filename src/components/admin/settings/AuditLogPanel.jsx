@@ -10,13 +10,14 @@ export default function AuditLogPanel() {
   const copy = t.admin.audit;
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [action, setAction] = useState('');
   const [actor, setActor] = useState('');
 
   useEffect(() => {
     base44.entities.AuditLog.list({ sort: '-at', limit: 100 })
       .then((page) => setRows(page?.items || []))
-      .catch(() => setRows([]))
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -25,9 +26,16 @@ export default function AuditLogPanel() {
     [rows]
   );
 
+  const actorLabel = (row) => {
+    const value = String(row.actor || '').trim();
+    if (value === 'demo' || value === 'admin' || !value) return copy.actorUnknown;
+    if (value === 'system') return copy.systemActor;
+    return value;
+  };
+
   const filtered = rows.filter((row) => {
     if (action && row.action !== action) return false;
-    if (actor && !String(row.actor || '').toLowerCase().includes(actor.toLowerCase())) return false;
+    if (actor && !actorLabel(row).toLowerCase().includes(actor.toLowerCase())) return false;
     return true;
   });
 
@@ -58,6 +66,8 @@ export default function AuditLogPanel() {
 
       {loading ? (
         <p className="mt-4 text-[13px] text-[#8f9a9f]">{t.admin.common.loading}</p>
+      ) : loadError ? (
+        <p role="alert" className="mt-4 text-[13px] text-[#ff8a96]">{copy.loadError}</p>
       ) : filtered.length === 0 ? (
         <p className="mt-4 text-[13px] text-[#8f9a9f]">{copy.empty}</p>
       ) : (
@@ -78,7 +88,7 @@ export default function AuditLogPanel() {
                   <td className="px-3 py-2.5 whitespace-nowrap text-[#8f9a9f]">
                     {row.at ? new Date(row.at).toLocaleString(dateLocale()) : '—'}
                   </td>
-                  <td className="px-3 py-2.5 text-[#b0b8bc]">{row.actor || '—'}</td>
+                  <td className="px-3 py-2.5 text-[#b0b8bc]">{actorLabel(row)}</td>
                   <td className="px-3 py-2.5 text-white">{row.action}</td>
                   <td className="px-3 py-2.5 text-[#8f9a9f]">
                     {row.entity || '—'}

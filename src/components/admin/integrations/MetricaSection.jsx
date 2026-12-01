@@ -14,16 +14,26 @@ const GOAL_KEYS = [
   'deal_closed',
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () =>
+  new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Moscow',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 
 /** Настройки счётчика Метрики: включение, номер, сопоставление целей. */
 export default function MetricaSection() {
   const c = t.admin.integrations;
   const [record, setRecord] = useState(null);
   const [goals, setGoals] = useState({});
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [settingsError, setSettingsError] = useState(false);
   const [tokenPresent, setTokenPresent] = useState(null);
+  const [probeError, setProbeError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [checking, setChecking] = useState(false);
   const [check, setCheck] = useState(null);
 
@@ -34,26 +44,41 @@ export default function MetricaSection() {
         setRecord(found);
         setGoals(found?.metrica_goal_ids && typeof found.metrica_goal_ids === 'object' ? found.metrica_goal_ids : {});
       })
-      .catch(() => setRecord(null));
+      .catch(() => setSettingsError(true))
+      .finally(() => setSettingsLoaded(true));
 
     base44.functions
       .invoke('fetchMetricaStats', { probe: true })
-      .then((res) => setTokenPresent(res?.data?.token_present === true))
-      .catch(() => setTokenPresent(false));
+      .then((res) => {
+        if (typeof res?.data?.token_present !== 'boolean') throw new Error('Token status unavailable');
+        setTokenPresent(res.data.token_present);
+      })
+      .catch(() => setProbeError(true));
   }, []);
 
   const save = async () => {
+    if (!settingsLoaded || settingsError) return;
     setSaving(true);
     setSaved(false);
+    setSaveError('');
     try {
       const clean = {};
       GOAL_KEYS.forEach((key) => {
-        const value = Number(goals[key]);
-        if (Number.isFinite(value) && value > 0) clean[key] = Math.round(value);
+        const raw = String(goals[key] ?? '').trim();
+        if (!raw) return;
+        const goalId = Number(raw);
+        if (!/^\d+$/.test(raw) || !Number.isSafeInteger(goalId) || goalId <= 0) {
+          throw new Error('invalid_config');
+        }
+        clean[key] = goalId;
       });
+      const counterId = String(record?.metrica_counter_id || '').trim();
+      if ((counterId && !/^\d+$/.test(counterId)) || (record?.metrica_enabled === true && !counterId)) {
+        throw new Error('invalid_config');
+      }
       const payload = {
         metrica_enabled: record?.metrica_enabled === true,
-        metrica_counter_id: String(record?.metrica_counter_id || '').trim(),
+        metrica_counter_id: counterId,
         metrica_goal_ids: clean,
         updated_at: new Date().toISOString(),
       };
@@ -61,6 +86,8 @@ export default function MetricaSection() {
       else setRecord(await base44.entities.IntegrationSettings.create(payload));
       setGoals(clean);
       setSaved(true);
+    } catch (error) {
+      setSaveError(error?.message === 'invalid_config' ? c.metricaConfigError : c.metricaSaveError);
     } finally {
       setSaving(false);
     }
@@ -76,8 +103,8 @@ export default function MetricaSection() {
       });
       setCheck(res?.data || { ok: false, reason: 'error' });
       if (res?.data?.token_present !== undefined) setTokenPresent(res.data.token_present === true);
-    } catch {
-      setCheck({ ok: false, reason: 'error' });
+    } catch (error) {
+      setCheck(error?.response?.data || { ok: false, reason: 'error' });
     } finally {
       setChecking(false);
     }
@@ -88,8 +115,20 @@ export default function MetricaSection() {
     if (check.ok) return c.metricaOk;
     if (check.reason === 'no_metrica_token') return c.metricaTokenOff;
     if (check.reason === 'metrica_not_configured') return c.metricaCheckEmpty;
+    if (check.reason === 'invalid_counter_id' || check.reason?.startsWith('invalid_date')) {
+      return c.metricaConfigError;
+    }
+    if (check.reason === 'metrica_error' || check.reason === 'error') return c.metricaApiError;
     return check.detail || c.metricaCheckEmpty;
   };
+  const tokenLabel =
+    tokenPresent === null
+      ? probeError
+        ? c.metricaProbeError
+        : c.metricaChecking
+      : tokenPresent
+        ? c.metricaTokenOn
+        : c.metricaTokenOff;
 
   return (
     <div className="mt-6 max-w-3xl border border-white/10 bg-[#263033] p-5">
@@ -98,14 +137,18 @@ export default function MetricaSection() {
         <span
           className={cn(
             'border px-2 py-[3px] text-[10.5px] uppercase tracking-[0.14em]',
-            tokenPresent
+            tokenPresent === true
               ? 'border-[#c9b28c]/50 text-[#c9b28c]'
               : 'border-white/15 text-[#8f9a9f]'
           )}
         >
-          {tokenPresent ? c.metricaTokenOn : c.metricaTokenOff}
+          {tokenLabel}
         </span>
       </div>
+
+      {settingsError ? (
+        <p role="alert" className="mt-4 text-[12px] text-[#ff8a96]">{c.metricaSettingsError}</p>
+      ) : null}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="flex items-center gap-3">
@@ -113,6 +156,7 @@ export default function MetricaSection() {
             type="checkbox"
             checked={record?.metrica_enabled === true}
             onChange={(event) => setRecord({ ...(record || {}), metrica_enabled: event.target.checked })}
+            disabled={!settingsLoaded || settingsError}
             className="h-4 w-4 accent-[#c8102e]"
           />
           <span className="text-[12.5px] text-[#d7dcde]">{c.metricaEnabled}</span>
@@ -125,6 +169,7 @@ export default function MetricaSection() {
             id="metrica-counter"
             value={record?.metrica_counter_id || ''}
             onChange={(event) => setRecord({ ...(record || {}), metrica_counter_id: event.target.value })}
+            disabled={!settingsLoaded || settingsError}
             className={FIELD}
             inputMode="numeric"
           />
@@ -141,6 +186,7 @@ export default function MetricaSection() {
                 aria-label={c.goalKeys[key]}
                 value={goals[key] ?? ''}
                 onChange={(event) => setGoals({ ...goals, [key]: event.target.value })}
+                disabled={!settingsLoaded || settingsError}
                 className={cn(FIELD, 'max-w-[128px]')}
                 inputMode="numeric"
                 placeholder="ID"
@@ -157,7 +203,7 @@ export default function MetricaSection() {
         <button
           type="button"
           onClick={save}
-          disabled={saving}
+          disabled={saving || !settingsLoaded || settingsError}
           className="min-h-[42px] bg-[#c8102e] px-5 text-[13px] font-semibold text-white disabled:opacity-60"
         >
           {saving ? t.admin.common.loading : c.metricaSave}
@@ -165,12 +211,13 @@ export default function MetricaSection() {
         <button
           type="button"
           onClick={runCheck}
-          disabled={checking}
+          disabled={checking || !settingsLoaded || settingsError}
           className="min-h-[42px] border border-white/15 px-4 text-[13px] text-white disabled:opacity-50"
         >
           {checking ? c.metricaChecking : c.metricaCheck}
         </button>
         {saved ? <span className="text-[12px] text-[#c9b28c]">{c.metricaSaved}</span> : null}
+        {saveError ? <span role="alert" className="text-[12px] text-[#ff8a96]">{saveError}</span> : null}
         {check ? (
           <span className={check.ok ? 'text-[12px] text-[#c9b28c]' : 'text-[12px] text-[#ff8a96]'}>
             {checkText()}
