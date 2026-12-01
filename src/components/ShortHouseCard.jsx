@@ -58,6 +58,7 @@ export default function ShortHouseCard({
   building,
   onNavigate,
   variant = 'grid',
+  showExtendedDetails = false,
 }) {
   const cardCopy = t.shortHouseCard;
   const photo = Array.isArray(building.photos)
@@ -66,7 +67,10 @@ export default function ShortHouseCard({
   const metro = textValue(building.metro);
   const year = positiveNumber(building.year_built);
   const floors = positiveNumber(building.floors);
+  const entrances = positiveNumber(building.entrances);
+  const apartments = positiveNumber(building.apartments_count);
   const ceilings = positiveNumber(building.ceilings);
+  const description = showExtendedDetails ? textValue(building.description) : null;
   const explicitConstruction =
     textValue(building.floor_construction) || textValue(building.slab_type);
   const seriesOrType = textValue(building.series_or_type);
@@ -103,6 +107,12 @@ export default function ShortHouseCard({
       : elevatorDetails
         ? { label: cardCopy.elevators, value: elevatorDetails }
         : null,
+    showExtendedDetails && entrances
+      ? { label: t.common.entrances, value: String(entrances) }
+      : null,
+    showExtendedDetails && apartments
+      ? { label: t.common.apartments, value: String(apartments) }
+      : null,
   ].filter(Boolean);
   const detailsPath = `/house/${building.id}`;
 
@@ -152,6 +162,11 @@ export default function ShortHouseCard({
               </li>
             ))}
           </ul>
+        ) : null}
+        {description ? (
+          <p className="mt-4 line-clamp-3 text-[12.5px] leading-relaxed text-[#b0b8bc]">
+            {description}
+          </p>
         ) : null}
 
         <a

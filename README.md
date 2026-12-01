@@ -110,7 +110,7 @@ Public pages render inside the shared shell `components/Layout.jsx` (Header + `L
 | 4 | `HelpSection` | Three owner-focused lenses: price, comparison and analysis |
 | 5 | `ClusterProcess` | Request → qualified conversation → agreement → deal |
 | 6 | `ClusterLimits` | Four explicit limits on valuations, promises, new builds and publication without consent |
-| 7 | `BuildingsDiscoverySection` | Up to three featured published buildings from the main directory, with one link to the full directory and a neutral empty state |
+| 7 | `BuildingsDiscoverySection` | Up to four featured published buildings from the main directory, with one link to the full directory and a neutral empty state |
 | 8 | `MapSection` | Full-width published-building map; markers open compact in-map cards linking to building details |
 | 9 | `ServicesSection` | Services from the `Service` entity |
 | 10 | `ContactsSection` | Phone, e-mail, hours, office landmark |
