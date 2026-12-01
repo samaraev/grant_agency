@@ -54,7 +54,7 @@ export default function PropertyCard({ property, compared, canCompare, onCompare
           ) : null}
         </div>
         {description ? (
-          <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#b0b8bc]">
+          <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#e0e4e6]">
             {description}
           </p>
         ) : null}
