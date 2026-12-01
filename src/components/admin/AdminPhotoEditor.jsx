@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import FilerobotImageEditor, { TABS } from 'react-filerobot-image-editor';
 import './AdminPhotoEditor.css';
 
@@ -26,7 +27,19 @@ const cropPresets = [
   { titleKey: 'custom', ratio: 'custom' },
 ];
 
-export default function AdminPhotoEditor({ source, onSave, onClose }) {
+export default function AdminPhotoEditor({ source, onSave, onClose, onDiscardConfirmationChange }) {
+  useEffect(() => {
+    const updateConfirmationState = () => {
+      onDiscardConfirmationChange(document.querySelector('.SfxModal-Wrapper') !== null);
+    };
+    const observer = new MutationObserver(updateConfirmationState);
+
+    updateConfirmationState();
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, [onDiscardConfirmationChange]);
+
   return (
     <div className="admin-photo-editor__canvas">
       <FilerobotImageEditor
