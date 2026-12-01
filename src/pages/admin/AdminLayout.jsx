@@ -125,7 +125,7 @@ export default function AdminLayout() {
     try {
       await base44.functions.invoke('adminAuth', { action: 'logout' });
     } catch {
-      setLogoutError('Не удалось завершить сеанс. Попробуйте ещё раз.');
+      setLogoutError(t.admin.sessionError);
       return;
     }
     setAdminEntityMode(false);
@@ -236,7 +236,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <main className="flex-1 px-5 py-8 lg:px-10 lg:py-10">
+      <main className="min-w-0 flex-1 px-5 py-8 lg:px-10 lg:py-10">
         {logoutError && (
           <p role="alert" className="mb-5 text-sm text-destructive">{logoutError}</p>
         )}

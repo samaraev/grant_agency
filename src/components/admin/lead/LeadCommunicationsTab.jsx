@@ -36,7 +36,7 @@ export default function LeadCommunicationsTab({ lead, onLeadChange, onMeetings }
         lead_id: lead.id,
         status: 'contact_made',
         payload: {},
-        note: 'Первый исходящий контакт',
+        note: comms.firstOutgoingContactNote,
       });
       const updated = await base44.entities.Lead.update(lead.id, {
         first_response_at: new Date().toISOString(),

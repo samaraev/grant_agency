@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { dateLocale } from '@/lib/i18n';
 
 /** Точки-акцент: убывающая диагональ, как в макете. */
 const DOTS = [
@@ -50,7 +51,7 @@ export default function MetricaStatCard({ label, value, format, details = [], no
   const ref = useRef(null);
   const [active, setActive] = useState(false);
   const current = useCountUp(Number(value) || 0, active);
-  const fmt = format || ((n) => Math.round(n).toLocaleString('ru-RU'));
+  const fmt = format || ((n) => Math.round(n).toLocaleString(dateLocale()));
 
   useEffect(() => {
     const node = ref.current;

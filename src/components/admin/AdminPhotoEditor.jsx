@@ -1,25 +1,7 @@
 import { useEffect } from 'react';
 import FilerobotImageEditor, { TABS } from 'react-filerobot-image-editor';
+import { t } from '@/lib/i18n';
 import './AdminPhotoEditor.css';
-
-const translations = {
-  save: 'Сохранить',
-  cancel: 'Отмена',
-  adjustTab: 'Настройка',
-  finetuneTab: 'Цвет',
-  cropTool: 'Обрезка',
-  rotateTool: 'Поворот и выравнивание',
-  brightnessTool: 'Яркость',
-  contrastTool: 'Контраст',
-  hsvTool: 'Цвет',
-  hue: 'Цветовой тон',
-  saturation: 'Насыщенность',
-  value: 'Экспозиция',
-  warmthTool: 'Теплота',
-  custom: 'Свободно',
-  crop43: '4:3',
-  crop32: '3:2',
-};
 
 const cropPresets = [
   { titleKey: 'crop43', ratio: 4 / 3 },
@@ -54,7 +36,7 @@ export default function AdminPhotoEditor({ source, onSave, onClose, onDiscardCon
         savingPixelRatio={1}
         previewPixelRatio={1}
         useBackendTranslations={false}
-        translations={translations}
+        translations={t.admin.photoEditor}
         closeAfterSave={false}
         avoidChangesNotSavedAlertOnLeave
         onSave={onSave}

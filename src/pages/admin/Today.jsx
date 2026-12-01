@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { t } from '@/lib/i18n';
+import { dateLocale, t } from '@/lib/i18n';
 import { normalizeStatus, statusLabel } from '@/lib/leadStatus';
 import { formatWorked, slaList } from '@/lib/sla';
 import TasksPanel from '@/components/admin/today/TasksPanel';
@@ -220,7 +220,7 @@ export default function Today() {
                     <div className="truncate text-[11.5px] text-[#8f9a9f]">{meeting.address || '—'}</div>
                   </div>
                   <div className="shrink-0 text-[12px] text-[#c9b28c]">
-                    {asDate(meeting.starts_at)?.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                    {asDate(meeting.starts_at)?.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </Link>
               ))
@@ -242,7 +242,7 @@ export default function Today() {
                     <div className="truncate text-[11.5px] text-[#8f9a9f]">{call.body || '—'}</div>
                   </div>
                   <div className="shrink-0 text-[12px] text-[#8f9a9f]">
-                    {asDate(call.created_date)?.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                    {asDate(call.created_date)?.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </Link>
               ))
@@ -257,7 +257,7 @@ export default function Today() {
                 <LeadRow
                   key={lead.id}
                   lead={lead}
-                  meta={lead.next_action_note || asDate(lead.next_action_date)?.toLocaleDateString('ru-RU')}
+                  meta={lead.next_action_note || asDate(lead.next_action_date)?.toLocaleDateString(dateLocale())}
                   tone="text-[#c9b28c]"
                 />
               ))

@@ -1,4 +1,6 @@
-const number = (value) => Number(value || 0).toLocaleString('ru-RU');
+import { dateLocale } from '@/lib/i18n';
+
+const number = (value) => Number(value || 0).toLocaleString(dateLocale());
 
 /** Страницы входа, после которых разговор дошёл до квалификации. */
 export default function MetricaQualifiedPages({ rows, labels, empty }) {
