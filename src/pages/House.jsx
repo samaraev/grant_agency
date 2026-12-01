@@ -30,7 +30,7 @@ const FLOOR_CONSTRUCTION_TYPES = {
 };
 
 const PRIMARY_BUTTON_CLASS =
-  'inline-flex min-h-12 items-center justify-center gap-2 bg-[#7C313E] px-5 text-base font-semibold text-white transition-colors hover:bg-[#692833] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2025]';
+  'inline-flex min-h-12 items-center justify-center gap-2 bg-[#7C313E] px-5 text-base font-semibold text-white transition-colors hover:bg-[#692833] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E] focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 function cleanText(value) {
   if (typeof value !== 'string') return '';
@@ -200,9 +200,9 @@ function HouseImageGallery({ address, photos, title }) {
 
   return (
     <section className="mt-10" aria-label={title}>
-      <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+      <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
       <div className="mt-4 grid gap-3 lg:grid-cols-[1fr_180px]">
-        <div className="aspect-[16/10] w-full overflow-hidden border border-white/10 bg-[#1f272b]">
+        <div className="aspect-[16/10] w-full overflow-hidden border border-border bg-muted">
           <img
             src={currentPhoto}
             alt={`${address} — ${title.toLocaleLowerCase()}`}
@@ -218,7 +218,7 @@ function HouseImageGallery({ address, photos, title }) {
                 type="button"
                 onClick={() => setActivePhoto(index)}
                 className={`aspect-[4/3] overflow-hidden border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E] ${
-                  photo === currentPhoto ? 'border-[#7C313E]' : 'border-white/10 hover:border-white/30'
+                  photo === currentPhoto ? 'border-[#7C313E]' : 'border-border hover:border-foreground/30'
                 }`}
                 aria-label={`${title} ${index + 1}`}
                 aria-pressed={photo === currentPhoto}
@@ -247,7 +247,7 @@ function HouseVideos({ videos, title, address }) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+      <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
       <div className="mt-4 grid gap-4">
         {availableVideos.map((video) => (
           <video
@@ -339,9 +339,9 @@ export default function House() {
   if (loading) {
     return (
       <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8">
-        <Skeleton className="h-8 w-64 bg-white/10" />
-        <Skeleton className="mt-6 aspect-[16/9] w-full bg-white/10" />
-        <Skeleton className="mt-6 h-24 w-full bg-white/10" />
+        <Skeleton className="h-8 w-64 bg-muted" />
+        <Skeleton className="mt-6 aspect-[16/9] w-full bg-muted" />
+        <Skeleton className="mt-6 h-24 w-full bg-muted" />
       </div>
     );
   }
@@ -349,8 +349,8 @@ export default function House() {
   if (error) {
     return (
       <div className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8">
-        <h1 role="alert" className="text-3xl font-bold text-white">{t.house.loadErrorTitle}</h1>
-        <Link to="/search" className="mt-6 inline-block text-base text-[#d7dcde] underline underline-offset-4">
+        <h1 role="alert" className="text-3xl font-bold text-foreground">{t.house.loadErrorTitle}</h1>
+        <Link to="/search" className="mt-6 inline-block text-base text-foreground underline underline-offset-4">
           {t.house.backToSearch}
         </Link>
       </div>
@@ -360,8 +360,8 @@ export default function House() {
   if (!building) {
     return (
       <div className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8">
-        <h1 className="text-3xl font-bold text-white">{t.house.notFoundTitle}</h1>
-        <p className="mt-3 max-w-xl text-base text-[#d7dcde]">{t.house.notFoundText}</p>
+        <h1 className="text-3xl font-bold text-foreground">{t.house.notFoundTitle}</h1>
+        <p className="mt-3 max-w-xl text-base text-foreground">{t.house.notFoundText}</p>
         <button
           type="button"
           onClick={() => openLead({ type: 'general' })}
@@ -370,7 +370,7 @@ export default function House() {
           {t.search.emptyCta}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
-        <Link to="/search" className="mt-6 block text-base text-[#d7dcde] underline underline-offset-4">
+        <Link to="/search" className="mt-6 block text-base text-foreground underline underline-offset-4">
           {t.house.backToSearch}
         </Link>
       </div>
@@ -395,7 +395,7 @@ export default function House() {
       <div className="mx-auto max-w-[1240px] px-5 pt-8 lg:px-8 lg:pt-12">
         <Link
           to="/search"
-          className="inline-flex items-center gap-2 text-base text-[#b0b8bc] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E]"
+          className="inline-flex items-center gap-2 text-base text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C313E]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.house.backToSearch}
@@ -403,28 +403,28 @@ export default function House() {
 
         <header className="mt-7">
           {district ? (
-            <p className="flex items-center gap-2 text-base text-[#b0b8bc]">
+            <p className="flex items-center gap-2 text-base text-foreground">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               {district}
             </p>
           ) : null}
-          <h1 className="mt-3 break-words text-4xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 break-words text-4xl font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-5xl lg:text-6xl">
             {building.address}
           </h1>
           {metro ? (
-            <p className="mt-4 flex flex-wrap items-center gap-2 text-base font-medium text-white sm:text-lg">
-              <TrainFront className="h-5 w-5 shrink-0 text-[#d7dcde]" aria-hidden="true" />
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-base font-medium text-foreground sm:text-lg">
+              <TrainFront className="h-5 w-5 shrink-0 text-foreground" aria-hidden="true" />
               <span>{metro}</span>
             </p>
           ) : null}
         </header>
 
         {keyFacts.length ? (
-          <dl className="mt-7 grid grid-cols-2 gap-3 border-y border-white/10 py-5 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="mt-7 grid grid-cols-2 gap-3 border-y border-border py-5 sm:grid-cols-3 lg:grid-cols-5">
             {keyFacts.map((fact) => (
               <div key={fact.label}>
-                <dt className="text-sm text-[#b0b8bc]">{fact.label}</dt>
-                <dd className="mt-1 text-lg font-semibold text-white">{fact.value}</dd>
+                <dt className="text-sm text-foreground">{fact.label}</dt>
+                <dd className="mt-1 text-lg font-semibold text-foreground">{fact.value}</dd>
               </div>
             ))}
           </dl>
@@ -440,8 +440,8 @@ export default function House() {
         <div className="mt-12 max-w-4xl">
           {buildingDescription ? (
             <section>
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.editorialTitle}</h2>
-              <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-[#e0e4e6]">
+              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t.house.editorialTitle}</h2>
+              <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-foreground">
                 {buildingDescription}
               </p>
             </section>
@@ -449,15 +449,15 @@ export default function House() {
 
           {passportFacts.length ? (
             <section className="mt-12">
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.characteristics}</h2>
+              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t.house.characteristics}</h2>
               <dl className="mt-5 grid gap-x-10 sm:grid-cols-2">
                 {passportFacts.map((fact) => (
                   <div
                     key={fact.label}
-                    className="flex items-baseline justify-between gap-5 border-b border-white/10 py-4"
+                    className="flex items-baseline justify-between gap-5 border-b border-border py-4"
                   >
-                    <dt className="text-base text-[#b0b8bc]">{fact.label}</dt>
-                    <dd className="text-right text-base font-medium text-white">{fact.value}</dd>
+                    <dt className="text-base text-foreground">{fact.label}</dt>
+                    <dd className="text-right text-base font-medium text-foreground">{fact.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -466,16 +466,16 @@ export default function House() {
 
           {typicalAreas.length ? (
             <section className="mt-12">
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.layoutTitle}</h2>
+              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t.house.layoutTitle}</h2>
               <dl className="mt-5 grid gap-3 sm:grid-cols-2">
                 {typicalAreas.map((note) => (
-                  <div key={note.id || `${note.layout}-${note.area}`} className="border border-white/10 p-4">
-                    <dt className="text-base font-semibold text-white">{note.layout}</dt>
-                    <dd className="mt-1 text-base text-[#d7dcde]">{note.area}</dd>
+                  <div key={note.id || `${note.layout}-${note.area}`} className="border border-border p-4">
+                    <dt className="text-base font-semibold text-foreground">{note.layout}</dt>
+                    <dd className="mt-1 text-base text-foreground">{note.area}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-base leading-relaxed text-[#b0b8bc]">
+              <p className="mt-4 text-base leading-relaxed text-foreground">
                 {t.house.typicalAreasNote}
               </p>
             </section>
@@ -483,10 +483,10 @@ export default function House() {
 
           {livingFeatures.length ? (
             <section className="mt-12">
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.featuresTitle}</h2>
-              <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t.house.featuresTitle}</h2>
+              <ul className="mt-5 divide-y divide-border border-y border-border">
                 {livingFeatures.map((feature) => (
-                  <li key={feature} className="py-4 text-lg leading-relaxed text-[#e0e4e6]">
+                  <li key={feature} className="py-4 text-lg leading-relaxed text-foreground">
                     {feature}
                   </li>
                 ))}
@@ -496,8 +496,8 @@ export default function House() {
 
           {houseHistory ? (
             <section className="mt-12">
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.historyTitle}</h2>
-              <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-[#e0e4e6]">
+              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t.house.historyTitle}</h2>
+              <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-foreground">
                 {houseHistory}
               </p>
             </section>
@@ -515,8 +515,8 @@ export default function House() {
           <HouseVideos videos={building.videos} title={t.house.videoTitle} address={building.address} />
         </div>
 
-        <section className="mt-14 border-t border-white/10 pt-10">
-          <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.house.contactTitle}</h2>
+        <section className="mt-14 border-t border-border pt-10">
+          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t.house.contactTitle}</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <button type="button" onClick={() => openHouseLead('owner_sell')} className={PRIMARY_BUTTON_CLASS}>
               {t.house.sellApartment}
