@@ -24,7 +24,7 @@ function ServiceCard({ service, onCta, primary }) {
       <button
         type="button"
         onClick={() => onCta(service.type)}
-        className="flex min-h-[44px] w-fit items-center gap-2 border border-white/20 px-4 text-[12.5px] font-semibold text-white transition-colors hover:border-[#c8102e] hover:bg-[#c8102e]"
+        className="flex min-h-[40px] w-fit items-center gap-2 border border-white/20 px-3 text-[12.5px] font-semibold text-white transition-colors hover:border-[#c8102e] hover:bg-[#c8102e]"
       >
         {service.button}
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -93,7 +93,7 @@ export default function Services() {
           <button
             type="button"
             onClick={() => openLead({ type: 'general' })}
-            className="flex min-h-[48px] shrink-0 items-center gap-2 bg-[#c8102e] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#a80d26]"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 bg-[#c8102e] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#a80d26]"
           >
             {t.services.contactButton}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

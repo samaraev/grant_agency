@@ -53,7 +53,7 @@ export default function PageNotFound({}) {
 
                 <Link
                     to="/"
-                    className="mt-7 inline-flex min-h-[46px] items-center justify-center bg-primary px-5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                    className="mt-7 inline-flex min-h-[40px] items-center justify-center bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                 >
                     Go home
                 </Link>

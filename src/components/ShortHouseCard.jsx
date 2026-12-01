@@ -162,7 +162,7 @@ export default function ShortHouseCard({
             event.stopPropagation();
             onNavigate(detailsPath);
           }}
-          className="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-[14px] font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="mt-auto inline-flex min-h-10 w-full items-center justify-center rounded-md bg-primary px-3 text-[14px] font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           {cardCopy.details}
         </a>

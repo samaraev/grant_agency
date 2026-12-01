@@ -208,7 +208,7 @@ export default function BuildingsMap({
                   <button
                     type="button"
                     onClick={() => onContact(selected)}
-                    className="flex min-h-[44px] items-center justify-center gap-2 bg-[#c8102e] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#a80d26]"
+                    className="flex min-h-[40px] items-center justify-center gap-2 bg-[#c8102e] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#a80d26]"
                   >
                     {t.home.map.contactAbout}
                   </button>

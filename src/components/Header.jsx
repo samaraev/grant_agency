@@ -92,7 +92,7 @@ export default function Header({ settings, onCta }) {
           <button
             type="button"
             onClick={handleCta}
-            className="site-header-cta hidden min-h-[44px] items-center bg-primary px-5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover xl:flex"
+            className="site-header-cta hidden min-h-[40px] items-center whitespace-nowrap bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover xl:flex"
           >
             {t.nav.cta}
           </button>
@@ -160,7 +160,7 @@ export default function Header({ settings, onCta }) {
                 setOpen(false);
                 handleCta();
               }}
-              className="mt-3 flex min-h-[48px] items-center justify-center bg-primary px-5 text-[14px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="mt-3 flex min-h-[42px] items-center justify-center whitespace-nowrap bg-primary px-4 text-[14px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               {t.nav.cta}
             </button>

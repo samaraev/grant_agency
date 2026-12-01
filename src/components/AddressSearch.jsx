@@ -141,7 +141,7 @@ export default function AddressSearch({
           onClick={submitFreeText}
           className={cn(
             'flex shrink-0 items-center justify-center gap-2 bg-[#c8102e] font-semibold text-white transition-colors hover:bg-[#a80d26]',
-            large ? 'min-h-[52px] min-w-[52px] px-4 sm:px-7' : 'min-h-[40px] min-w-[40px] px-3',
+            large ? 'min-h-[44px] min-w-[44px] px-3 sm:px-5' : 'min-h-[40px] min-w-[40px] px-3',
             buttonClassName
           )}
           aria-label={t.home.hero.searchButton}
