@@ -306,7 +306,7 @@ export default function LeadForm({
       <button
         type="submit"
         disabled={sending}
-        className="mt-6 flex min-h-[50px] w-full items-center justify-center gap-2 bg-[#eee7dc] px-5 text-[14px] font-semibold text-[#1a2025] transition-colors hover:bg-white disabled:opacity-60"
+        className="mt-6 flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#eee7dc] px-4 text-[14px] font-semibold text-[#1a2025] transition-colors hover:bg-white disabled:opacity-60"
       >
         {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
         {sending ? t.lead.submitting : t.lead.submit}

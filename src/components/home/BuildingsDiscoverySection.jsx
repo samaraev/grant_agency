@@ -17,7 +17,7 @@ export default function BuildingsDiscoverySection({ buildings = [] }) {
         <div className="flex shrink-0">
           <Link
             to="/search"
-            className="flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 text-[13px] font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90"
+            className="flex min-h-[40px] items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90"
           >
             {d.directory}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -51,7 +51,7 @@ export default function Owners() {
               track(t.track.ctaClick, { cta: 'owners_review' });
               openLead({ type: 'owner_appraise', cluster: 'khamovniki' });
             }}
-            className="mt-8 flex min-h-[50px] items-center gap-2 bg-[#eee7dc] px-6 text-[14px] font-semibold text-[#1a2025] transition-colors hover:bg-white"
+            className="mt-8 flex min-h-[44px] items-center gap-2 bg-[#eee7dc] px-4 text-[14px] font-semibold text-[#1a2025] transition-colors hover:bg-white"
           >
             {t.owners.primaryCta}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

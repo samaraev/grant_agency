@@ -51,7 +51,7 @@ export default function KhamovnikiHero({ buildings = [], settings, cover }) {
                   track(t.track.ctaClick, { cta: 'hero_owner' });
                   openLead({ type: 'owner_appraise', cluster: 'khamovniki' });
                 }}
-                className="min-h-[50px] px-6 text-[14px] font-semibold"
+                className="min-h-[44px] px-4 text-[14px] font-semibold"
               >
                 {c.primaryCta}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -63,7 +63,7 @@ export default function KhamovnikiHero({ buildings = [], settings, cover }) {
                   track(t.track.ctaClick, { cta: 'hero_buyer' });
                   openLead({ type: 'buyer_buy', cluster: 'khamovniki' });
                 }}
-                className="min-h-[50px] px-6 text-[14px] font-semibold"
+                className="min-h-[44px] px-4 text-[14px] font-semibold"
               >
                 {c.secondaryCta}
               </Button>
