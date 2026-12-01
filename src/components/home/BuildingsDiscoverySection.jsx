@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 
 export default function BuildingsDiscoverySection({ buildings = [] }) {
   const d = t.homepage.discovery;
-  const featured = featuredBuildings(buildings).slice(0, 3);
+  const featured = featuredBuildings(buildings).slice(0, 4);
   const navigate = useNavigate();
 
   return (
@@ -31,9 +31,14 @@ export default function BuildingsDiscoverySection({ buildings = [] }) {
         </div>
       ) : (
         <>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {featured.map((building) => (
-              <ShortHouseCard key={building.id} building={building} onNavigate={navigate} />
+              <ShortHouseCard
+                key={building.id}
+                building={building}
+                onNavigate={navigate}
+                showExtendedDetails
+              />
             ))}
           </div>
 
